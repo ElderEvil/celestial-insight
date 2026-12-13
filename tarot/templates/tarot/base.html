@@ -7,8 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#100e1f">
     <title>{% block title %}{% translate "Celestial Insight" %}{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'tarot/journey.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'tarot/journey.css' %}?v=8">
     <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+    <script src="{% static 'tarot/sounds.js' %}" defer></script>
     <script src="{% static 'tarot/journey.js' %}?v=5" defer></script>
   </head>
   <body hx-history="false">
@@ -22,6 +23,15 @@
           <span>{% translate "Celestial Insight" %}</span>
         </a>
         <div class="actions">
+          <button type="button" class="sound-toggle" aria-pressed="false" hidden
+                  aria-label="{% translate 'Sound effects' %}"
+                  data-enable="{% translate 'Turn sound on' %}" data-disable="{% translate 'Mute sound' %}">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path class="silent" d="m16 10 5 5m0-5-5 5"/>
+              <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+            </svg>
+          </button>
           {% if request.resolver_match.url_name == 'history' %}
             <a class="nav-link" href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">{% translate "New reading" %}</a>
           {% else %}

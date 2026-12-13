@@ -556,3 +556,12 @@ msgstr "або за допомогою пароля"
 
 msgid "Copy code"
 msgstr "Копіювати код"
+
+msgid "Sound effects"
+msgstr "Звукові ефекти"
+
+msgid "Turn sound on"
+msgstr "Увімкнути звук"
+
+msgid "Mute sound"
+msgstr "Вимкнути звук"

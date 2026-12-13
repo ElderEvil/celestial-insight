@@ -63,12 +63,13 @@ body::after {
   z-index: -1;
 }
 body::before {
-  background: url("stars.svg") repeat 0 0 / 438px;
-  opacity: 0.38;
+  background:
+    url("stars.svg") repeat 0 0 / 438px,
+    url("stars.svg") repeat 123px 77px / 285px;
+  opacity: 0.31;
 }
 body::after {
   background:
-    url("stars.svg") repeat 123px 77px / 285px,
     radial-gradient(ellipse at 20% 28%, #a05edc80, transparent 42%),
     radial-gradient(ellipse at 94% 56%, #5f84ed55, transparent 40%);
   opacity: 0.17;
@@ -225,6 +226,25 @@ details[open] > summary::after {
 .nav-link .icon,
 .language .icon {
   color: var(--accent);
+}
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-inline: -0.5rem;
+}
+.sound-toggle:hover {
+  background: #47335c;
+}
+.sound-toggle[aria-pressed="true"] {
+  color: var(--gold);
+}
+.sound-toggle[aria-pressed="true"] .silent,
+.sound-toggle[aria-pressed="false"] .waves {
+  display: none;
 }
 .language {
   font-size: 0.8rem;
@@ -973,7 +993,7 @@ footer p + p {
 }
 @media (max-width: 370px) {
   .brand {
-    font-size: 1.15rem;
+    font-size: min(5vw, 1.15rem);
   }
   .actions {
     gap: 0.35rem;
@@ -986,44 +1006,12 @@ footer p + p {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  body::before {
-    inset: -20px -32px -56px;
-    background-position: 32px 20px;
-    animation: star-drift 24s ease-in-out -9s infinite alternate;
-  }
   body::after {
-    inset: -16px;
-    animation: night-glow 11s ease-in-out -3s infinite alternate;
-  }
-  @keyframes star-drift {
-    to {
-      transform: translate(28px, -16px);
-      opacity: 0.48;
-    }
+    animation: night-glow 12s ease-in-out -3s infinite alternate;
   }
   @keyframes night-glow {
     to {
-      transform: translate(-10px, 8px);
-      opacity: 0.32;
-    }
-  }
-  /* Limit the scroll offset even on long readings. Drift runs independently. */
-  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 600px) {
-    body::before {
-      animation-name: star-drift, star-scroll;
-      animation-duration: 24s, auto;
-      animation-delay: -9s, 0s;
-      animation-timing-function: ease-in-out, linear;
-      animation-iteration-count: infinite, 1;
-      animation-direction: alternate, normal;
-      animation-fill-mode: none, both;
-      animation-timeline: auto, scroll(root);
-      animation-range: normal, 0px 600px;
-    }
-    @keyframes star-scroll {
-      to {
-        translate: 0 -36px;
-      }
+      opacity: 0.29;
     }
   }
   .reading-header,
