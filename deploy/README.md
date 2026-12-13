@@ -38,7 +38,9 @@ enabled. The operations directory and decryption key must remain private.
 For a replacement node, restore the registry service, install `backup.sh` and the public recipient certificate,
 and provision the service account and claim from `storage.yaml`. Bind the claim with a temporary restore pod
 running as UID and GID 10001 with fsGroup 10001. Patch the bound PV reclaim policy to Retain.
-Provision `celestial-runtime` with DJANGO_SECRET_KEY and OPENAI_API_KEY from a secure source.
+Provision `celestial-runtime` with DJANGO_SECRET_KEY and TAROT_OPENROUTER_API_KEY from a secure source.
+Both agents use OpenRouter with openai/gpt-4o when this key is present. To switch back to direct OpenAI,
+configure OPENAI_API_KEY, remove TAROT_OPENROUTER_API_KEY and restart the deployment.
 Keep the signing key stable. Update the encrypted recovery copy of the secret after changing it.
 Restore a verified database before starting the web deployment. For an intentionally new installation,
 run migrate, seed_demo and createsuperuser once in a maintenance pod. Apply the service and HTTPS

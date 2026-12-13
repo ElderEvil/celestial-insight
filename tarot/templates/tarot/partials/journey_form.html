@@ -101,7 +101,7 @@
       <span>{% translate "Draw cards" %}</span><span class="busy">{% translate "Drawing cards…" %}</span>
     </button>
     <small class="privacy">
-      <span>{% translate "Your question is saved and shared with OpenAI for interpretation." %}</span>
+      <span>{% ai_provider as provider %}{% blocktranslate %}Your question is saved and shared with {{ provider }} for interpretation.{% endblocktranslate %}</span>
       <span>{% translate "Your question is saved. You can ask for an AI interpretation later." %}</span>
     </small>
   </form>

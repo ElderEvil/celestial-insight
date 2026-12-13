@@ -275,3 +275,19 @@ def test_expanded_catalogue_preserves_default_and_chosen_portrait(client):
         assert 'data-portrait="mentors/vespera.jpg"' in content
         assert "/static/mentors/vespera.webp" in content
         assert "Веспера Глінт" in content
+
+
+@pytest.mark.django_db
+def test_provider_notice_matches_route(client, settings):
+    from tarot.agents.common import reading_model
+
+    settings.TAROT_OPENROUTER_API_KEY = "test-placeholder"
+    model = reading_model("gpt-4-turbo")
+    assert model.client.base_url.host == "openrouter.ai"
+    assert model.model_name == "openai/gpt-4o"
+    assert b"OpenAI via OpenRouter" in client.get("/").content
+    assert "OpenAI через OpenRouter" in client.get("/?locale=uk").content.decode()
+
+    settings.TAROT_OPENROUTER_API_KEY = ""
+    assert reading_model("gpt-4-turbo").model_name == "gpt-4-turbo"
+    assert b"OpenRouter" not in client.get("/").content

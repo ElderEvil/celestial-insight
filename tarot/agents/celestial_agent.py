@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from pydantic.functional_validators import model_validator
 from pydantic_ai import Agent
 
-from .common import ReadingDependencies
+from .common import ReadingDependencies, reading_model
 
 
 class PositionInterpretation(BaseModel):
@@ -28,7 +28,7 @@ class CelestialInsightResponse(BaseModel):
 
 
 celestial_agent = Agent(
-    "openai:gpt-4o",
+    reading_model("gpt-4o"),
     deps_type=ReadingDependencies,
     result_type=CelestialInsightResponse,
     system_prompt=(

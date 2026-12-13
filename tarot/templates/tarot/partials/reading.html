@@ -52,7 +52,7 @@
       {% elif reading.started_at %}
         <p>{% translate "Your interpretation is in progress. Refresh in a moment to see it." %}</p>
       {% else %}
-        <p>{% translate "Read each card below or send your question and cards to OpenAI for a personal interpretation." %}</p>
+        <p>{% ai_provider as provider %}{% blocktranslate %}Read each card below or send your question and cards to {{ provider }} for a personal interpretation.{% endblocktranslate %}</p>
       {% endif %}
       <form method="post" action="{% url 'tarot:reading-interpret' reading.id %}" hx-post="{% url 'tarot:reading-interpret' reading.id %}" {% if auto_interpret %}hx-trigger="load"{% endif %} hx-target="#journey-region" hx-swap="outerHTML" hx-disabled-elt="find button">
         {% csrf_token %}

@@ -4,7 +4,7 @@ from pydantic_ai import Agent
 from tarot.enums import ReadingTypeEnum
 from tarot.spreads import SPREADS
 
-from .common import ReadingDependencies
+from .common import ReadingDependencies, reading_model
 
 ACTIVE_SPREAD_KEYS = ", ".join(key.value for key, spread in SPREADS.items() if spread.is_active)
 
@@ -17,7 +17,7 @@ class QuestionValidationResult(BaseModel):
 
 
 tarot_support_agent = Agent(
-    "openai:gpt-4-turbo",
+    reading_model("gpt-4-turbo"),
     deps_type=ReadingDependencies,
     result_type=QuestionValidationResult,
     system_prompt=(

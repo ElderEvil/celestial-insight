@@ -2,6 +2,7 @@
 """Deck lettering and original line emblems for the reading view."""
 
 from django import template
+from django.conf import settings
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
@@ -146,3 +147,8 @@ REFLECTIONS = {
 @register.filter
 def reflection(role: str):
     return REFLECTIONS.get(role, "")
+
+
+@register.simple_tag
+def ai_provider() -> str:
+    return _("OpenAI via OpenRouter") if settings.TAROT_OPENROUTER_API_KEY else "OpenAI"

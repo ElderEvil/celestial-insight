@@ -317,8 +317,8 @@ msgstr "Денний ліміт спроб тлумачення для гост�
 msgid "Your account gets %(account_limit)s AI attempts each day."
 msgstr "Денний ліміт спроб тлумачення для вашого облікового запису — %(account_limit)s."
 
-msgid "Your question is saved and shared with OpenAI for interpretation."
-msgstr "Ваше запитання буде збережено й надіслано до OpenAI для тлумачення."
+msgid "Your question is saved and shared with %(provider)s for interpretation."
+msgstr "Ваше запитання буде збережено й надіслано до %(provider)s для тлумачення."
 
 msgid "Guest readings stay accessible in this browser until your session expires."
 msgstr "Гостьові читання доступні в цьому браузері до завершення сесії."
@@ -395,8 +395,8 @@ msgstr "Спроби для цього розкладу вичерпано."
 msgid "Your interpretation is in progress. Refresh in a moment to see it."
 msgstr "Тлумачення готується. Оновіть сторінку за мить."
 
-msgid "Read each card below or send your question and cards to OpenAI for a personal interpretation."
-msgstr "Перегляньте значення карт нижче або надішліть запитання та карти до OpenAI для особистого тлумачення."
+msgid "Read each card below or send your question and cards to %(provider)s for a personal interpretation."
+msgstr "Перегляньте значення карт нижче або надішліть запитання та карти до %(provider)s для особистого тлумачення."
 
 msgid "Check progress"
 msgstr "Перевірити стан"
@@ -493,3 +493,6 @@ msgstr "Усі (%(total)s)"
 
 msgid "Show fewer"
 msgstr "Згорнути"
+
+msgid "OpenAI via OpenRouter"
+msgstr "OpenAI через OpenRouter"

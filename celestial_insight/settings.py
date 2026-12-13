@@ -217,6 +217,7 @@ AUTH_USER_MODEL = "auth.User"
 
 HEADLESS_ONLY = True
 
+TAROT_OPENROUTER_API_KEY = os.getenv("TAROT_OPENROUTER_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 TAROT_JOURNEY_ENABLED = os.getenv("TAROT_JOURNEY_ENABLED", str(DEBUG)).lower() == "true"
 TELEGRAM_CHANNEL_ENABLED = os.getenv("TELEGRAM_CHANNEL_ENABLED", "false").lower() == "true"
@@ -232,7 +233,7 @@ if not DEBUG:
             media_root=Path(MEDIA_ROOT),
             media_url=MEDIA_URL,
             journey_enabled=TAROT_JOURNEY_ENABLED,
-            openai_api_key=OPENAI_API_KEY,
+            openai_api_key=TAROT_OPENROUTER_API_KEY or OPENAI_API_KEY,
             telegram_enabled=TELEGRAM_CHANNEL_ENABLED,
             telegram_bot_token=TELEGRAM_BOT_TOKEN,
         )
