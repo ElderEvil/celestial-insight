@@ -2,7 +2,9 @@ from allauth.socialaccount.providers.google.views import oauth2_callback
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.templatetags.static import static as static_url
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from celestial_insight import health
 from celestial_insight.api import api
@@ -10,6 +12,7 @@ from users import telegram
 from users import views as accounts
 
 urlpatterns = [
+    path("favicon.ico", RedirectView.as_view(url=static_url("tarot/favicon.ico"), permanent=True)),
     path("telegram/", telegram.launch, name="telegram-launch"),
     path("telegram/webhook/", telegram.webhook, name="telegram-webhook"),
     path("account/sign-in/", accounts.account, name="sign-in"),

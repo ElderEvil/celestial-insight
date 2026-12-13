@@ -1,7 +1,20 @@
 {% extends "tarot/base.html" %}
 
-{% load i18n %}
+{% load i18n static %}
 
+{% block metadata %}
+  {% translate "Ask a question, choose a spread and see what the cards suggest." as description %}
+  <meta name="description" content="{{ description }}" />
+  <meta property="og:title" content="Celestial Insight" />
+  <meta property="og:description" content="{{ description }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://arcana.evillab.tech/" />
+  <meta property="og:image"
+        content="https://arcana.evillab.tech{% static 'tarot/preview.png' %}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+{% endblock metadata %}
 {% block title %}
   {% translate "Begin a reading · Celestial Insight" %}
 {% endblock title %}
