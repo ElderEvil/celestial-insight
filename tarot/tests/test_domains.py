@@ -38,3 +38,17 @@ def test_new_host_and_legacy_integrations_do_not_redirect(client, settings):
         HTTPStatus.NOT_FOUND,
         HTTPStatus.FORBIDDEN,
     )
+
+
+def test_arcana_icons_and_link_preview(client, settings):
+    settings.TAROT_JOURNEY_ENABLED = True
+    icon = client.get("/favicon.ico", HTTP_HOST=CANONICAL)
+    assert icon.status_code == HTTPStatus.MOVED_PERMANENTLY
+    assert icon.url == "/static/tarot/favicon.ico"
+
+    home = client.get("/?locale=uk", HTTP_HOST=CANONICAL).content
+    assert b"/static/tarot/favicon.svg" in home
+    assert b"/static/tarot/apple-touch-icon.png" in home
+    assert b"/static/tarot/site.webmanifest" in home
+    assert b"https://arcana.evillab.tech/static/tarot/preview.png" in home
+    assert b"og:image" not in client.get("/readings/", HTTP_HOST=CANONICAL).content
