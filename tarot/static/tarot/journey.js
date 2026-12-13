@@ -66,20 +66,33 @@ function revealCards(reading, freshDraw) {
     unseenCards.clear();
     tiles.forEach((tile) => unseenCards.add(tile.id));
   }
+  const interpreted = reading.querySelector(".insight");
+  if (interpreted) reading.dataset.interpreted = unseenCards.size ? "pending" : "ready";
   if (!unseenCards.size) return;
 
   revealObserver = new IntersectionObserver(
     (entries, observer) => {
-      let delay = 0;
-      for (const entry of entries) {
-        if (!entry.isIntersecting || !entry.target.isConnected) continue;
+      const visible = entries.filter((entry) => entry.isIntersecting && entry.target.isConnected);
+      const stagger = 145;
+      const lastTurn = (visible.length - 1) * stagger;
+      for (const [index, entry] of visible.entries()) {
         const tile = entry.target.closest(".card-tile");
         observer.unobserve(entry.target);
         unseenCards.delete(tile.id);
         // HTMX restores the inline style of the matched tile ID while settling.
-        for (const child of tile.children) child.style.setProperty("--delay", delay + "ms");
+        entry.target.style.setProperty("--delay", index * stagger + "ms");
+        for (const copy of tile.querySelectorAll(":scope > div:not(.card-art)")) {
+          copy.style.setProperty("--copy-delay", lastTurn + index * 65 + "ms");
+        }
         tile.dataset.reveal = "turn";
-        delay += 145;
+      }
+      // Shorter interpretations can bring another row into view on mobile.
+      if (reading.dataset.interpreted === "pending") {
+        const turns = visible.flatMap(({ target }) => target.getAnimations?.() ?? []);
+        reading.dataset.interpreted = "waiting";
+        Promise.allSettled(turns.map((turn) => turn.finished)).then(() => {
+          reading.dataset.interpreted = "ready";
+        });
       }
     },
     { rootMargin: "0px 0px -44px" },
@@ -111,6 +124,17 @@ document.addEventListener("htmx:beforeRequest", () => {
   document.querySelector("#network-error").hidden = true;
 });
 document.addEventListener("htmx:beforeSwap", (event) => {
+  // A fast guide response replaces the whole spread. Let visible cards finish turning first.
+  const reading = event.detail.target;
+  if (reading.matches("article.reading") && reading.getAnimations) {
+    let remaining = 0;
+    for (const animation of reading.getAnimations({ subtree: true })) {
+      if (animation.animationName === "turn-card") {
+        remaining = Math.max(remaining, animation.effect.getComputedTiming().endTime - animation.currentTime);
+      }
+    }
+    if (remaining > 0) event.detail.swapOverride = "outerHTML swap:" + Math.ceil(remaining + 32) + "ms";
+  }
   if ([422, 429].includes(event.detail.xhr.status)) {
     event.detail.shouldSwap = true;
     event.detail.isError = false;

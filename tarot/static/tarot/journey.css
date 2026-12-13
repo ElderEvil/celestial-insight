@@ -356,7 +356,9 @@ details[open] > summary::after {
 }
 .reading .face {
   color: var(--gold);
-  box-shadow: inset 0 0 0 10rem color-mix(in srgb, var(--aura) 26%, transparent), 0 6px 12px #09031755;
+  box-shadow:
+    inset 0 0 0 10rem color-mix(in srgb, var(--aura) 26%, transparent),
+    0 6px 12px #09031755;
 }
 .journey-form {
   display: grid;
@@ -1116,6 +1118,9 @@ footer p + p {
       opacity: 0.29;
     }
   }
+  .card-tile[data-reveal] {
+    --turn-duration: 720ms;
+  }
   .card-tile[data-reveal] .card-art {
     position: relative;
     transform-style: preserve-3d;
@@ -1141,10 +1146,52 @@ footer p + p {
     opacity: 0;
   }
   [data-reveal="turn"] .card-art {
-    animation: turn-card 720ms cubic-bezier(0.42, 0, 0.22, 1) var(--delay) backwards;
+    animation: turn-card var(--turn-duration) cubic-bezier(0.42, 0, 0.22, 1) var(--delay) backwards;
   }
-  [data-reveal="turn"] .card-art ~ div {
-    animation: reveal-copy 340ms ease-out calc(var(--delay) + 290ms) backwards;
+  [data-reveal="turn"] .card-art + div {
+    animation: reveal-copy 420ms ease-out calc(var(--turn-duration) + var(--copy-delay)) backwards;
+  }
+  [data-interpreted]:not([data-interpreted="ready"]) .reading-status > *,
+  [data-interpreted]:not([data-interpreted="ready"]) .card-tile:not([data-reveal]) .meaning {
+    opacity: 0;
+  }
+  [data-reveal="turn"] .meaning,
+  [data-interpreted="ready"] .card-tile:not([data-reveal]) .meaning,
+  [data-interpreted="ready"] .insight {
+    animation: reveal-ink 780ms ease-out var(--ink-delay, 150ms) backwards;
+  }
+  [data-reveal="turn"] .meaning {
+    --ink-delay: calc(var(--turn-duration) + var(--copy-delay) + 120ms);
+  }
+  [data-interpreted="ready"] .reading-status h2 {
+    animation: reveal-copy 420ms ease-out backwards;
+  }
+  [data-interpreted="ready"] .reading-status:has(.insight) {
+    animation: guide-glow 1.2s ease-out;
+  }
+  @keyframes guide-glow {
+    30% {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--aura) 40%, transparent);
+    }
+  }
+  @keyframes reveal-ink {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+      text-shadow: 0 0 10px var(--accent);
+      mask-image: linear-gradient(black 40%, transparent 60%);
+      mask-size: 100% 260%;
+      mask-position: 0 100%;
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      text-shadow: 0 0 0 transparent;
+      mask-image: linear-gradient(black 40%, transparent 60%);
+      mask-size: 100% 260%;
+      mask-position: 0 0;
+    }
   }
   @keyframes turn-card {
     from {
