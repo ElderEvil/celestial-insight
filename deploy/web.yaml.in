@@ -58,9 +58,9 @@ spec:
           env:
             - {name: DJANGO_DEBUG, value: "false"}
             - {name: DJANGO_DB_PATH, value: /data/db.sqlite3}
-            - {name: DJANGO_ALLOWED_HOSTS, value: celestial-insight.evillab.tech}
-            - {name: CSRF_TRUSTED_ORIGINS, value: "https://celestial-insight.evillab.tech"}
-            - {name: CORS_ALLOWED_ORIGINS, value: "https://celestial-insight.evillab.tech"}
+            - {name: DJANGO_ALLOWED_HOSTS, value: "arcana.evillab.tech,celestial-insight.evillab.tech"}
+            - {name: CSRF_TRUSTED_ORIGINS, value: "https://arcana.evillab.tech,https://celestial-insight.evillab.tech"}
+            - {name: CORS_ALLOWED_ORIGINS, value: "https://arcana.evillab.tech,https://celestial-insight.evillab.tech"}
             - {name: FORWARDED_ALLOW_IPS, value: "10.42.0.0/24"}
             - {name: TAROT_JOURNEY_ENABLED, value: "true"}
           resources:
@@ -76,7 +76,7 @@ spec:
             httpGet: &health
               path: /health/
               port: 9090
-              httpHeaders: [{name: Host, value: celestial-insight.evillab.tech}]
+              httpHeaders: [{name: Host, value: arcana.evillab.tech}]
             initialDelaySeconds: 6
             timeoutSeconds: 4
             periodSeconds: 3

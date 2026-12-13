@@ -19,6 +19,10 @@ spec:
                 port: {number: 80}
     - host: celestial-reader.evillab.tech
       http: *routes
+    - host: arcana.evillab.tech
+      http: *routes
+    - host: tarot.evillab.tech
+      http: *routes
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -35,6 +39,29 @@ spec:
       secretName: celestial-insight-tls
   rules:
     - host: celestial-insight.evillab.tech
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: celestial-insight-service
+                port: {number: 80}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: celestial-arcana
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: default-secure-headers@kubernetescrd
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [arcana.evillab.tech]
+      secretName: celestial-arcana-tls
+  rules:
+    - host: arcana.evillab.tech
       http:
         paths:
           - path: /

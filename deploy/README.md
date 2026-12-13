@@ -5,6 +5,20 @@ Django process. The former Streamlit hostname redirects to the web app. The app 
 account without a mounted API token. Traefik is the only ingress allowed by the network policy. Keep
 its selectors and the Uvicorn trusted proxy range in sync with the cluster.
 
+## Public addresses
+
+Share [Arcana](https://arcana.evillab.tech/) or [Tarot](https://tarot.evillab.tech/).
+Arcana serves Celestial Insight. The Tarot and Celestial Reader aliases redirect with the
+original path and query. The former Celestial Insight hostname redirects new visitors in Django.
+Existing sessions stay on their original host so private guest history remains accessible.
+Session cookies are never shared with sibling subdomains. Legacy POST, API and health routes
+remain available during the transition.
+
+To provision the short addresses, apply `arcana-tls.yaml` and wait for certificate
+`celestial-arcana-tls` to be Ready. Apply `https.yaml`, release the app, verify Arcana, then apply
+`reader.yaml`. For a rollback to a build that predates Arcana, restore the old ingress manifests,
+Telegram URLs and health checks as well. The standalone certificate covers both short addresses.
+
 ## Release
 
 The CI workflow runs on PRs, master pushes, manual runs and weekly. The two required jobs are
@@ -104,8 +118,8 @@ Email recovery remains disabled.
 
 The Django deployment handles private commands for @evil_celestial_bot. Keep standalone polling off.
 Set TELEGRAM_CHANNEL_ENABLED=true, TELEGRAM_BOT_TOKEN and an independent TELEGRAM_WEBHOOK_SECRET
-in celestial-runtime. Register /telegram/webhook/ over HTTPS with that secret and message updates only.
-The menu Web App URL is /telegram/. Signed launches create separate Telegram accounts. The /history
+in celestial-runtime. Register https://arcana.evillab.tech/telegram/webhook/ with that secret and message updates only.
+The menu Web App URL is https://arcana.evillab.tech/telegram/. Signed launches create separate Telegram accounts. The /history
 button opens /telegram/?view=history. The /daily card is stable per private chat and server date.
 After rotation, replace the secret values, refresh encrypted recovery, restart the deployment,
 and confirm the menu and webhook via the Bot API.
@@ -134,6 +148,6 @@ Requesting another replaces it. Browser and Mini App sign-ins resolve the same T
 Keep TELEGRAM_WEBHOOK_SECRET private. Never log the webhook response body or the website code.
 
 For optional Google login, configure a Web application OAuth client with the exact authorized redirect URI
-`https://celestial-insight.evillab.tech/account/google/login/callback/`. Set GOOGLE_CLIENT_ID and
+`https://arcana.evillab.tech/account/google/login/callback/`. Set GOOGLE_CLIENT_ID and
 GOOGLE_CLIENT_SECRET in celestial-runtime, update the encrypted recovery copy, and restart the web deployment.
 Both values are required to expose the button and callback. Verify with a test account after enabling it.

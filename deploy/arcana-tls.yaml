@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: celestial-arcana-tls
+spec:
+  secretName: celestial-arcana-tls
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  dnsNames:
+    - arcana.evillab.tech
+    - tarot.evillab.tech
