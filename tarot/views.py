@@ -2,16 +2,23 @@ from secrets import token_urlsafe
 
 from asgiref.sync import async_to_sync
 from django.conf import settings
+from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from tarot.forms import ReadingJourneyForm
 from tarot.models import Reading
+from tarot.services.activity import count_event
 from tarot.services.draw_service import persist_draw
 from tarot.services.interpretation_service import generate_interpretation, retry_interpretation
+from tarot.services.limits import LIMIT_MESSAGE, LimitReachedError, network_key, reserve
 
 ANONYMOUS_OWNER_SESSION_KEY = "tarot_anonymous_owner_key"
 
@@ -33,31 +40,57 @@ def get_journey_locale(value: str | None) -> str:
 
 
 def journey_context(form: ReadingJourneyForm, locale: str) -> dict:
-    return {"form": form, "locale": locale, "mentors": form.fields["mentor"].queryset}
+    return {
+        "daily_limit": settings.ANONYMOUS_AI_LIMIT,
+        "account_limit": settings.ACCOUNT_AI_LIMIT,
+        "form": form,
+        "locale": locale,
+        "mentors": form.fields["mentor"].queryset,
+    }
 
 
-def get_owned_reading(request, reading_id: int) -> Reading:
+def owned_readings(request):
     owner_key = request.session.get(ANONYMOUS_OWNER_SESSION_KEY, "")
     ownership = (
         Q(user=request.user)
         if request.user.is_authenticated
-        else Q(anonymous_owner_key=owner_key) & ~Q(anonymous_owner_key="")
+        else Q(anonymous_owner_key=owner_key, user__isnull=True) & ~Q(anonymous_owner_key="")
     )
+    return Reading.objects.filter(ownership)
+
+
+@never_cache
+@require_GET
+def history(request):
+    locale = get_journey_locale(request.GET.get("locale", request.session.get("locale")))
+    translation.activate(locale)
+    page = Paginator(owned_readings(request).order_by("-date"), 15).get_page(request.GET.get("page"))
+    owner = request.session.get(ANONYMOUS_OWNER_SESSION_KEY)
+    claimable = bool(
+        request.user.is_authenticated
+        and owner
+        and Reading.objects.filter(user__isnull=True, anonymous_owner_key=owner).exists()
+    )
+    return render(request, "tarot/history.html", {"page": page, "claimable": claimable})
+
+
+def get_owned_reading(request, reading_id: int) -> Reading:
     try:
-        return Reading.objects.prefetch_related("cards__card").get(ownership, id=reading_id)
+        return owned_readings(request).prefetch_related("cards__card").get(id=reading_id)
     except Reading.DoesNotExist as error:
         raise Http404 from error
 
 
+@never_cache
 @require_http_methods(["GET", "POST"])
 def reading_journey(request):
     if not settings.TAROT_JOURNEY_ENABLED:
         raise Http404
 
     if request.method == "GET":
-        get_anonymous_owner_key(request)
-        locale = get_journey_locale(request.GET.get("locale"))
+        locale = get_journey_locale(request.GET.get("locale", request.session.get("locale")))
         translation.activate(locale)
+        count_event("visits")
         form = ReadingJourneyForm(initial={"locale": locale})
         return render(request, "tarot/journey.html", journey_context(form, locale))
 
@@ -68,8 +101,33 @@ def reading_journey(request):
         template = "tarot/partials/journey_form.html" if is_htmx(request) else "tarot/journey.html"
         return render(request, template, journey_context(form, locale), status=422)
 
+    request.session["locale"] = form.cleaned_data["locale"]
+    translation.activate(form.cleaned_data["locale"])
     owner_key = get_anonymous_owner_key(request)
+    try:
+        reading = create_draw(request, form, owner_key)
+    except LimitReachedError:
+        form.add_error(None, _("Daily draw limit reached. Please try again tomorrow."))
+        template = "tarot/partials/journey_form.html" if is_htmx(request) else "tarot/journey.html"
+        return render(request, template, journey_context(form, form.cleaned_data["locale"]), status=429)
+    translation.activate(reading.locale)
+    if is_htmx(request):
+        reading = get_owned_reading(request, reading.id)
+        response = render(request, "tarot/partials/reading.html", {"reading": reading}, status=201)
+        response["HX-Push-Url"] = reverse("tarot:reading-detail", args=[reading.id])
+        return response
+    return redirect("tarot:reading-detail", reading_id=reading.id)
+
+
+@transaction.atomic
+def create_draw(request, form, owner_key):
+    key = network_key(request)
+    reserve(f"draw:{key}", 50)
     reading = Reading.objects.create(
+        audience_key=key if not request.user.is_authenticated else "",
+        intent=form.cleaned_data["intent"],
+        tone=form.cleaned_data["tone"],
+        theme=form.cleaned_data["theme"],
         user=request.user if request.user.is_authenticated else None,
         anonymous_owner_key="" if request.user.is_authenticated else owner_key,
         mentor=form.cleaned_data["mentor"],
@@ -77,15 +135,11 @@ def reading_journey(request):
         reading_type=form.cleaned_data["reading_type"],
         locale=form.cleaned_data["locale"],
     )
-    async_to_sync(persist_draw)(reading)
-    translation.activate(reading.locale)
-
-    if is_htmx(request):
-        reading = Reading.objects.prefetch_related("cards__card").get(id=reading.id)
-        return render(request, "tarot/partials/reading.html", {"reading": reading}, status=201)
-    return redirect("tarot:reading-detail", reading_id=reading.id)
+    count_event("draws")
+    return async_to_sync(persist_draw)(reading)
 
 
+@never_cache
 @require_GET
 def reading_detail(request, reading_id: int):
     reading = get_owned_reading(request, reading_id)
@@ -93,26 +147,25 @@ def reading_detail(request, reading_id: int):
         return render(request, "tarot/reading_detail.html", {"reading": reading})
 
 
+@never_cache
 @require_POST
-def reading_retry(request, reading_id: int):
+def reading_interpret(request, reading_id: int, *, retry: bool = False):
     reading = get_owned_reading(request, reading_id)
-    reading = async_to_sync(retry_interpretation)(reading.id)
-    reading = Reading.objects.prefetch_related("cards__card").get(id=reading.id)
-    if is_htmx(request):
+    action = retry_interpretation if retry else generate_interpretation
+    limited = False
+    try:
+        async_to_sync(action)(reading.id)
+    except LimitReachedError:
+        limited = True
+    if is_htmx(request) or limited:
+        reading = get_owned_reading(request, reading.id)
         with translation.override(reading.locale):
-            return render(request, "tarot/partials/reading.html", {"reading": reading})
-    return redirect("tarot:reading-detail", reading_id=reading.id)
-
-
-@require_POST
-def reading_interpret(request, reading_id: int):
-    reading = get_owned_reading(request, reading_id)
-    if reading.interpretation_status != Reading.InterpretationStatus.COMPLETED:
-        reading = async_to_sync(generate_interpretation)(reading.id)
-    reading = Reading.objects.prefetch_related("cards__card").get(id=reading.id)
-    if is_htmx(request):
-        with translation.override(reading.locale):
-            return render(request, "tarot/partials/reading.html", {"reading": reading})
+            return render(
+                request,
+                "tarot/partials/reading.html" if is_htmx(request) else "tarot/reading_detail.html",
+                {"reading": reading, "limited": LIMIT_MESSAGE if limited else None},
+                status=429 if limited else 200,
+            )
     return redirect("tarot:reading-detail", reading_id=reading.id)
 
 
@@ -126,5 +179,6 @@ def claim_readings(request):
         Reading.objects.filter(anonymous_owner_key=owner_key, user__isnull=True).update(
             user=request.user,
             anonymous_owner_key="",
+            audience_key="",
         )
-    return redirect("tarot:journey")
+    return redirect("tarot:history")

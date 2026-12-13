@@ -1,4 +1,6 @@
 from django.shortcuts import aget_object_or_404
+from ninja.errors import HttpError
+from ninja.utils import check_csrf
 from ninja_extra import NinjaExtraAPI, api_controller, http_get, http_post, permissions
 
 from mentors.models import Mentor
@@ -27,6 +29,8 @@ class AsyncMentorController:
         """
         Pick preferred mentor by slug field.
         """
+        if check_csrf(request) is not None:
+            raise HttpError(403, "CSRF check failed")
         mentor = await aget_object_or_404(Mentor, slug=mentor_slug, is_active=True)
         user_profile = await aget_object_or_404(UserProfile, user=request.user)
         user_profile.preferred_mentor = mentor

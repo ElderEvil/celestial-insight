@@ -2,8 +2,7 @@
 
 These mirror the archived prototype's ``celestial-neutral/src/data/enums.py``
 definitions, but use lowercase snake_case values instead of display strings.
-They are inert content only: nothing here is wired into a prompt, view, form,
-or agent yet.
+
 """
 
 from enum import StrEnum

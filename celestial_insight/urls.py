@@ -3,9 +3,16 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from celestial_insight import health
 from celestial_insight.api import api
+from users import views as accounts
 
 urlpatterns = [
+    path("account/sign-in/", accounts.account, name="sign-in"),
+    path("account/register/", accounts.account, {"register": True}, name="register"),
+    path("account/sign-out/", accounts.sign_out, name="sign-out"),
+    path("health/", health.health),
+    path("ready/", health.ready),
     path("", include("tarot.urls")),
     path("admin/", admin.site.urls),
     path("_allauth/", include("allauth.headless.urls")),

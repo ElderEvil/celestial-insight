@@ -2,8 +2,7 @@
 
 Ported from the archived prototype's ``spread_purpose.py`` and mapped onto the
 target :class:`ReadingTypeEnum` keys. Outcome-asserting wording has been
-rewritten as reflective language. This module is inert content: nothing here is
-wired into a prompt, view, form, or agent yet.
+rewritten as reflective language.
 """
 
 from .enums import ReadingTypeEnum

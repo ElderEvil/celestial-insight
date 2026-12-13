@@ -35,9 +35,7 @@ SECRET_KEY = PRODUCTION_SECRET_KEY or token_urlsafe(50)
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(",")
 
-CORS_ALLOWED_ORIGINS = os.getenv(
-    "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
-).split(",")
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 
 CSRF_TRUSTED_ORIGINS = os.getenv(
     "CSRF_TRUSTED_ORIGINS",
@@ -127,6 +125,7 @@ WSGI_APPLICATION = "celestial_insight.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 10},
         "NAME": os.getenv("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3"),
     },
 }
@@ -166,7 +165,9 @@ SOCIALACCOUNT_PROVIDERS = {
     },
 }
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.dummy.EmailBackend"
+)
 
 ACCOUNT_AUTHENTICATION_METHOD = "email"
 ACCOUNT_USERNAME_REQUIRED = False
@@ -201,9 +202,9 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-X_FRAME_OPTIONS = "SAMEORIGIN"
-SILENCED_SYSTEM_CHECKS = ["security.W019"]
+X_FRAME_OPTIONS = "DENY"
 SECURE_SSL_REDIRECT = not DEBUG
+SECURE_REDIRECT_EXEMPT = [r"^health/$", r"^ready/$"]
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_HSTS_SECONDS = 31_536_000 if not DEBUG else 0
@@ -239,3 +240,7 @@ if not DEBUG:
     if production_errors:
         message = "Unsafe production configuration: " + "; ".join(production_errors)
         raise RuntimeError(message)
+
+ANONYMOUS_AI_LIMIT = int(os.getenv("ANONYMOUS_AI_LIMIT", "3"))
+ACCOUNT_AI_LIMIT = int(os.getenv("ACCOUNT_AI_LIMIT", "10"))
+SITE_AI_LIMIT = int(os.getenv("SITE_AI_LIMIT", "100"))

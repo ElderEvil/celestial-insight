@@ -7,14 +7,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% translate "Celestial Insight" %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'tarot/journey.css' %}">
-    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+    <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+    <script src="{% static 'tarot/journey.js' %}" defer></script>
   </head>
-  <body>
+  <body hx-history="false">
     <header class="topbar">
       <a class="brand" href="{% url 'tarot:journey' %}">
         <span>{% translate "Celestial Insight" %}</span>
       </a>
-      {% block topbar_actions %}{% endblock %}
+      <div class="actions">
+        <a class="topbar-link" href="{% url 'tarot:history' %}?locale={{ LANGUAGE_CODE }}">{% translate "My readings" %}</a>
+        {% if request.user.is_authenticated %}
+          <form action="{% url 'sign-out' %}" method="post">
+            {% csrf_token %}
+            <button class="topbar-link">{% translate "Sign out" %}</button>
+          </form>
+        {% elif not form.username %}
+          <a class="topbar-link" href="{% url 'sign-in' %}?locale={{ LANGUAGE_CODE }}">{% translate "Sign in" %}</a>
+        {% endif %}
+        {% block topbar_actions %}{% endblock %}
+      </div>
     </header>
     <main class="shell">
       {% block content %}{% endblock %}

@@ -1,5 +1,6 @@
 import logging
 
+from asgiref.sync import sync_to_async
 from django.contrib.auth.models import User
 from django.shortcuts import aget_object_or_404
 from ninja.errors import HttpError
@@ -15,6 +16,8 @@ from tarot.services.interpretation_service import generate_interpretation
 from tarot.spreads import get_active_spread
 from tarot.utils import deduct_tokens
 
+from .limits import LimitReachedError, reserve_ai
+
 MIN_TOKEN_COST = 250  # Minimum upfront tokens required
 
 logger = logging.getLogger(__name__)
@@ -27,11 +30,12 @@ async def create_reading(user, question: str, mentor_id: int, reading_type: Read
         except ValueError as error:
             raise HttpError(422, str(error)) from error
 
-    has_tokens = await deduct_tokens(user, MIN_TOKEN_COST)
-    if not has_tokens:
-        return "Insufficient tokens to create a reading."
-
     mentor = await aget_object_or_404(Mentor, id=mentor_id, is_active=True)
+
+    try:
+        await sync_to_async(reserve_ai)(user.pk, "", MIN_TOKEN_COST)
+    except LimitReachedError:
+        return "Daily allowance reached or insufficient tokens."
 
     try:
         deps = ReadingDependencies(question=question)
@@ -87,9 +91,12 @@ async def get_reading(user, reading_id: int):
 
 
 async def generate_insight(user: User, reading_id: int):
-    has_tokens = await deduct_tokens(user, MIN_TOKEN_COST)
-    if not has_tokens:
-        return "Insufficient tokens to generate celestial insight."
-
     reading = await aget_object_or_404(Reading, id=reading_id, user=user)
-    return await generate_interpretation(reading.id)
+    try:
+        return await generate_interpretation(
+            reading.id,
+            retry=reading.interpretation_status == Reading.InterpretationStatus.FAILED,
+            token_cost=MIN_TOKEN_COST,
+        )
+    except LimitReachedError:
+        return "Daily allowance reached or insufficient tokens."

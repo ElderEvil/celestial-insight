@@ -1,0 +1,8 @@
+[Unit]
+Description=Verify and encrypt a Celestial SQLite snapshot
+[Service]
+Type=oneshot
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/share/celestial-ops/backup.sh
+Restart=on-failure
+RestartSec=15min

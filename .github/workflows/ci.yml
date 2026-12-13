@@ -5,7 +5,7 @@ on:
     branches: ["master"]
 
 jobs:
-  linter:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code Repository
@@ -13,10 +13,26 @@ jobs:
       - name: "Set up Python"
         uses: actions/setup-python@v5
         with:
-          python-version-file: "pyproject.toml"
+          python-version-file: ".python-version"
       - name: Install uv
         uses: astral-sh/setup-uv@v5
       - name: Install the project
-        run: uv sync --all-extras --dev
+        run: uv sync --locked --all-extras --dev
       - name: Run linter
         run: uv run ruff check
+      - name: Run tests
+        run: uv run --frozen pytest
+      - name: Check migrations and production settings
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_DB_PATH: /tmp/ci.sqlite3
+          DJANGO_ALLOWED_HOSTS: celestial.example.com
+          CSRF_TRUSTED_ORIGINS: https://celestial.example.com
+          TAROT_JOURNEY_ENABLED: "true"
+          OPENAI_API_KEY: ci-placeholder
+        run: |
+          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          uv run --frozen python manage.py makemigrations --check --dry-run
+          uv run --frozen python manage.py migrate --noinput
+          uv run --frozen python manage.py seed_demo
+          uv run --frozen python manage.py check --deploy --fail-level WARNING

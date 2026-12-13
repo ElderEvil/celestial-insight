@@ -7,8 +7,7 @@ Prototype ``ValidIntentOptions.REFLECTION`` maps onto the target
 
 Only active (launch) spreads may appear in a suggested tuple: inactive spreads
 are dropped rather than activated. A tuple that would become empty falls back to
-:data:`DEFAULT_SPREADS`. This module is inert content: nothing here is wired
-into a prompt, view, form, or agent yet.
+:data:`DEFAULT_SPREADS`.
 """
 
 from .enums import ReadingTypeEnum

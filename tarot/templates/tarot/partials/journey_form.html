@@ -1,8 +1,19 @@
-{% load static i18n %}
+{% load static i18n deck %}
 <div id="journey-region">
   <header class="intro">
     <h1>{% translate "Begin a reflective tarot reading" %}</h1>
     <p class="lede">{% translate "Choose a guide and a spread. Your cards are saved before interpretation begins." %}</p>
+    <details class="onboard">
+      <summary>{% translate "How it works" %}</summary>
+      <p>{% translate "Choose a guide, ask an open question and select a spread. Open any card to explore its meaning." %}</p>
+      <p>{% translate "Drawing saves your question and sends it with your cards to OpenAI for interpretation. Leave out sensitive details." %}</p>
+      {% if not request.user.is_authenticated %}
+        <p>{% blocktranslate %}Guests share {{ daily_limit }} AI attempts per network each day. A free account gets {{ account_limit }}.{% endblocktranslate %}</p>
+        <a href="{% url 'register' %}?locale={{ locale }}">{% translate "Create a free account" %}</a>
+      {% else %}
+        <p>{% blocktranslate %}Your account gets {{ account_limit }} AI attempts each day.{% endblocktranslate %}</p>
+      {% endif %}
+    </details>
   </header>
 
   <form method="post" action="{% url 'tarot:journey' %}" class="journey-form" hx-post="{% url 'tarot:journey' %}" hx-target="#journey-region" hx-swap="outerHTML">
@@ -15,7 +26,12 @@
             <label class="mentor-card">
               <input class="mentor-radio" type="radio" name="mentor" value="{{ mentor.pk }}"{% if form.mentor.value|stringformat:"s" == mentor.pk|stringformat:"s" %} checked{% elif not form.mentor.value and forloop.first %} checked{% endif %}>
               {% if mentor.managed_image_path %}
-                <img src="{% static mentor.managed_image_path %}" alt="" width="56" height="56">
+                <picture>
+                  {% with thumb=mentor.managed_image_path|thumbnail %}
+                    {% if thumb %}<source srcset="{% static thumb %}" type="image/webp">{% endif %}
+                  {% endwith %}
+                  <img src="{% static mentor.managed_image_path %}" alt="" width="56" height="56">
+                </picture>
               {% endif %}
               <span class="mentor-body">
                 <strong class="mentor-name">{{ mentor.localized_display_name }}</strong>
@@ -32,13 +48,31 @@
           <label for="{{ form.question.id_for_label }}">{% translate "Your question" %}</label>
           {{ form.question }}
           {{ form.question.errors }}
+          <button class="link" type="button" id="sample" hidden>{% translate "Try a sample question" %}</button>
+          <template id="questions">
+            <span>{% translate "What might help me make space for a change?" %}</span>
+            <span>{% translate "What strength can I bring to my next conversation?" %}</span>
+            <span>{% translate "Where could I start if I feel stuck at work?" %}</span>
+          </template>
         </div>
         <div class="field">
           <label for="{{ form.reading_type.id_for_label }}">{% translate "Spread" %}</label>
           {{ form.reading_type }}
           {{ form.reading_type.errors }}
+          {{ form.suggestions|json_script:"spread-suggestions" }}
+          <small id="suggestion" aria-live="polite"></small>
         </div>
+        <details>
+          <summary>{% translate "Personalize your reading" %}</summary>
+          {% for field in form.visible_fields %}
+            {% if field.name == 'intent' or field.name == 'theme' or field.name == 'tone' %}
+              <div class="field">{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+            {% endif %}
+          {% endfor %}
+        </details>
         {{ form.locale.as_hidden }}
+        {{ form.non_field_errors }}
+        <small>{% translate "Your question is saved and shared with OpenAI for interpretation." %}</small>
         <button type="submit">{% translate "Draw cards" %}</button>
       </section>
     </div>

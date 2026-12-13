@@ -109,6 +109,12 @@ class Reading(models.Model):
     celestial_insight = models.TextField(_("Celestial Insight"), blank=True, default="")
     anonymous_owner_key = models.CharField(_("Anonymous Owner Key"), max_length=64, blank=True, db_index=True)
     draw_seed = models.CharField(_("Draw Seed"), max_length=64, blank=True, editable=False)
+    intent = models.CharField(_("Intent"), max_length=24, default="self_reflection")
+    tone = models.CharField(_("Tone"), max_length=16, default="casual")
+    theme = models.CharField(_("Theme"), max_length=32, default="general_guidance")
+    audience_key = models.CharField(max_length=64, blank=True, editable=False)
+    started_at = models.DateTimeField(null=True, editable=False)
+    attempts = models.PositiveSmallIntegerField(default=0, editable=False)
     spread_version = models.PositiveSmallIntegerField(_("Spread Content Version"), default=1)
     interpretation_status = models.CharField(
         _("Interpretation Status"),
@@ -193,3 +199,26 @@ class ReadingCard(models.Model):
             position=self.position,
             role=role,
         )
+
+
+class DailyUsage(models.Model):
+    day = models.DateField()
+    bucket = models.CharField(max_length=80)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["day", "bucket"], name="unique_daily_bucket")]
+
+
+class JourneyDay(models.Model):
+    day = models.DateField(primary_key=True)
+    visits = models.PositiveIntegerField(default=0)
+    draws = models.PositiveIntegerField(default=0)
+    completed = models.PositiveIntegerField(default=0)
+    failures = models.PositiveIntegerField(default=0)
+    signups = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-day"]
+        verbose_name = _("Daily activity")
+        verbose_name_plural = _("Daily activity")

@@ -115,3 +115,213 @@ msgstr "Створити тлумачення"
 #: tarot/templates/tarot/partials/reading.html
 msgid "This reading belongs to this browser session. You can attach it after signing in later."
 msgstr "Це читання належить цій сесії браузера. Пізніше ви зможете прив’язати його після входу."
+
+msgid "My readings"
+msgstr "Мої читання"
+
+msgid "Add this browser’s readings to my account"
+msgstr "Додати читання з цього браузера до мого облікового запису"
+
+msgid "Your saved readings will appear here."
+msgstr "Тут з’являться ваші збережені читання."
+
+msgid "Newer"
+msgstr "Новіші"
+
+msgid "Older"
+msgstr "Старіші"
+
+msgid "Daily allowance reached. Your draw is saved. Try again tomorrow."
+msgstr "Денний ліміт вичерпано. Розклад збережено. Спробуйте завтра."
+
+msgid "Try a sample question"
+msgstr "Запропонувати запитання"
+
+msgid "What might help me make space for a change?"
+msgstr "Що може допомогти мені звільнити місце для змін?"
+
+msgid "What strength can I bring to my next conversation?"
+msgstr "На яку свою сильну сторону я можу спиратися в наступній розмові?"
+
+msgid "Where could I start if I feel stuck at work?"
+msgstr "З чого почати, якщо здається, що на роботі я в глухому куті?"
+
+msgid "Personalize your reading"
+msgstr "Налаштувати читання"
+
+msgid "Intent"
+msgstr "Намір"
+
+msgid "Self-reflection"
+msgstr "Самопізнання"
+
+msgid "Guidance"
+msgstr "Порада"
+
+msgid "Things to watch for"
+msgstr "На що звернути увагу"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "General"
+msgstr "Загальна"
+
+msgid "Relationships"
+msgstr "Стосунки"
+
+msgid "Career"
+msgstr "Кар’єра"
+
+msgid "Personal growth"
+msgstr "Особистісне зростання"
+
+msgid "Decisions"
+msgstr "Рішення"
+
+msgid "Communication"
+msgstr "Спілкування"
+
+msgid "Tone"
+msgstr "Тон"
+
+msgid "Warm"
+msgstr "Теплий"
+
+msgid "Serious"
+msgstr "Серйозний"
+
+msgid "Playful"
+msgstr "Грайливий"
+
+msgid "Recommend a spread"
+msgstr "Порадити розклад"
+
+msgid "Upright"
+msgstr "Пряма"
+
+msgid "Reversed"
+msgstr "Перевернута"
+
+msgid "Focus"
+msgstr "У центрі уваги"
+
+msgid "Past"
+msgstr "Минуле"
+
+msgid "Present"
+msgstr "Теперішнє"
+
+msgid "Future"
+msgstr "Майбутнє"
+
+msgid "Challenge"
+msgstr "Виклик"
+
+msgid "Foundation"
+msgstr "Підґрунтя"
+
+msgid "Possibility"
+msgstr "Можливість"
+
+msgid "Near Future"
+msgstr "Найближче майбутнє"
+
+msgid "Self"
+msgstr "Ви"
+
+msgid "Environment"
+msgstr "Оточення"
+
+msgid "Hopes and Fears"
+msgstr "Надії та страхи"
+
+msgid "Outcome"
+msgstr "Результат"
+
+msgid "Current Path"
+msgstr "Поточний шлях"
+
+msgid "Strength"
+msgstr "Сила"
+
+msgid "Next Step"
+msgstr "Наступний крок"
+
+msgid "Growth"
+msgstr "Зростання"
+
+msgid "You"
+msgstr "Ви"
+
+msgid "Connection"
+msgstr "Зв’язок"
+
+msgid "Path One"
+msgstr "Перший шлях"
+
+msgid "Path Two"
+msgstr "Другий шлях"
+
+msgid "Pending"
+msgstr "В очікуванні"
+
+msgid "Completed"
+msgstr "Завершено"
+
+msgid "Failed"
+msgstr "Не вдалося завершити"
+
+msgid "Daily draw limit reached. Please try again tomorrow."
+msgstr "Денний ліміт розкладів вичерпано. Спробуйте завтра."
+
+msgid "Please enter a question."
+msgstr "Будь ласка, введіть запитання."
+
+msgid "Choose another username."
+msgstr "Оберіть інше ім’я користувача."
+
+msgid "Too many attempts. Try again tomorrow."
+msgstr "Забагато спроб. Спробуйте завтра."
+
+msgid "Account"
+msgstr "Обліковий запис"
+
+msgid "Create a free account"
+msgstr "Створити безкоштовний обліковий запис"
+
+msgid "Keep your username and password safe. Email recovery is unavailable."
+msgstr "Збережіть ім’я користувача й пароль у надійному місці. Відновлення електронною поштою недоступне."
+
+msgid "Sign in"
+msgstr "Увійти"
+
+msgid "Sign out"
+msgstr "Вийти"
+
+msgid "Create account"
+msgstr "Створити обліковий запис"
+
+msgid "How it works"
+msgstr "Як це працює"
+
+msgid "Choose a guide, ask an open question and select a spread. Open any card to explore its meaning."
+msgstr "Оберіть наставника, поставте відкрите запитання та оберіть розклад. Натисніть на карту, щоб дізнатися її значення."
+
+msgid "Drawing saves your question and sends it with your cards to OpenAI for interpretation. Leave out sensitive details."
+msgstr "Коли ви витягнете карти, запитання буде збережено й надіслано разом із картами до OpenAI для тлумачення. Не вказуйте конфіденційних даних."
+
+msgid "Guests share %(daily_limit)s AI attempts per network each day. A free account gets %(account_limit)s."
+msgstr "Денний ліміт спроб тлумачення для гостей однієї мережі — %(daily_limit)s. Для безкоштовного облікового запису — %(account_limit)s."
+
+msgid "Your account gets %(account_limit)s AI attempts each day."
+msgstr "Денний ліміт спроб тлумачення для вашого облікового запису — %(account_limit)s."
+
+msgid "Your question is saved and shared with OpenAI for interpretation."
+msgstr "Ваше запитання буде збережено й надіслано до OpenAI для тлумачення."
+
+msgid "Guest readings stay accessible in this browser until your session expires."
+msgstr "Гостьові читання доступні в цьому браузері до завершення сесії."
+
+msgid "Daily activity"
+msgstr "Активність за день"

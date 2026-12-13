@@ -23,3 +23,15 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username}'s profile"
+
+
+class CreditEntry(models.Model):
+    """One signed balance change per unique provider event or redemption."""
+
+    user = models.ForeignKey(user, on_delete=models.PROTECT, related_name="credit_entries")
+    reference = models.CharField(max_length=128, unique=True)
+    amount = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=~models.Q(amount=0), name="credit_change_nonzero")]

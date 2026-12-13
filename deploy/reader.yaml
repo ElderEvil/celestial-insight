@@ -1,0 +1,33 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: celestial-canonical
+spec:
+  redirectRegex:
+    regex: '^https?://celestial-reader\.evillab\.tech(:[0-9]+)?(/.*)?$'
+    replacement: https://celestial-insight.evillab.tech/
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: celestial-neutral-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: default-celestial-canonical@kubernetescrd
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [celestial-reader.evillab.tech]
+      secretName: celestial-reader-tls
+  rules:
+    - host: celestial-reader.evillab.tech
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: celestial-insight-service
+                port: {number: 80}
