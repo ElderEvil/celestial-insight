@@ -54,14 +54,24 @@ body {
     radial-gradient(ellipse at 16% 32%, #37245280, transparent 47%),
     radial-gradient(ellipse at 90% 88%, #37224560, transparent 48%), #100e1f;
 }
-body::before {
+body::before,
+body::after {
   content: "";
   position: fixed;
   inset: 0;
-  background: url("stars.svg") repeat 0 0 / 438px;
-  opacity: 0.38;
   pointer-events: none;
   z-index: -1;
+}
+body::before {
+  background: url("stars.svg") repeat 0 0 / 438px;
+  opacity: 0.38;
+}
+body::after {
+  background:
+    url("stars.svg") repeat 123px 77px / 285px,
+    radial-gradient(ellipse at 20% 28%, #a05edc80, transparent 42%),
+    radial-gradient(ellipse at 94% 56%, #5f84ed55, transparent 40%);
+  opacity: 0.17;
 }
 h1,
 h2,
@@ -976,6 +986,46 @@ footer p + p {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  body::before {
+    inset: -20px -32px -56px;
+    background-position: 32px 20px;
+    animation: star-drift 24s ease-in-out -9s infinite alternate;
+  }
+  body::after {
+    inset: -16px;
+    animation: night-glow 11s ease-in-out -3s infinite alternate;
+  }
+  @keyframes star-drift {
+    to {
+      transform: translate(28px, -16px);
+      opacity: 0.48;
+    }
+  }
+  @keyframes night-glow {
+    to {
+      transform: translate(-10px, 8px);
+      opacity: 0.32;
+    }
+  }
+  /* Limit the scroll offset even on long readings. Drift runs independently. */
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 600px) {
+    body::before {
+      animation-name: star-drift, star-scroll;
+      animation-duration: 24s, auto;
+      animation-delay: -9s, 0s;
+      animation-timing-function: ease-in-out, linear;
+      animation-iteration-count: infinite, 1;
+      animation-direction: alternate, normal;
+      animation-fill-mode: none, both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0px 600px;
+    }
+    @keyframes star-scroll {
+      to {
+        translate: 0 -36px;
+      }
+    }
+  }
   .reading-header,
   .card-tile {
     animation: reveal 0.35s ease both;
