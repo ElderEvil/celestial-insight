@@ -13,7 +13,6 @@ from tarot.models import Reading, ReadingCard
 from tarot.safety import safety_prompt_context, validate_reflective_response
 from tarot.spread_purpose import SPREAD_PURPOSE
 from tarot.tones import TONE_MODIFIERS, TONE_PROMPTS
-from users.services.credits import post_credit
 
 from .activity import count_event
 from .limits import reserve_ai
@@ -63,9 +62,7 @@ MAX_ATTEMPTS = 3
 
 
 @transaction.atomic
-def _load_for_interpretation(
-    reading_id: int, *, retry: bool, token_cost: int, use_credit: bool
-) -> tuple[Reading, list[ReadingCard], bool]:
+def _load_for_interpretation(reading_id: int, *, retry: bool, token_cost: int) -> tuple[Reading, list[ReadingCard]]:
     reading = Reading.objects.select_for_update().select_related("mentor").get(id=reading_id)
     now = timezone.now()
     if reading.started_at and reading.started_at < now - timedelta(minutes=3):
@@ -74,34 +71,27 @@ def _load_for_interpretation(
         reading.save(update_fields=["started_at", "interpretation_status"])
     expected = Reading.InterpretationStatus.FAILED if retry else Reading.InterpretationStatus.PENDING
     if reading.started_at or reading.interpretation_status != expected or reading.attempts >= MAX_ATTEMPTS:
-        return reading, [], False
+        return reading, []
     cards = list(reading.cards.select_related("card").order_by("position"))
     if not cards:
         message = "A persisted draw is required before interpretation."
         raise ValueError(message)
 
-    charge = reserve_ai(reading.user_id, reading.audience_key, token_cost, use_credit=use_credit)
+    reserve_ai(reading.user_id, reading.audience_key, token_cost)
     reading.attempts += 1
     reading.started_at = now
     reading.interpretation_status = Reading.InterpretationStatus.PENDING
     reading.interpretation_error = ""
     reading.save(update_fields=["started_at", "attempts", "interpretation_status", "interpretation_error"])
-    return reading, cards, charge
+    return reading, cards
 
 
 def _save_completed_interpretation(
     reading_id: int,
     response: CelestialInsightResponse,
-    *,
-    charge: bool,
-    attempt: int,
 ) -> Reading:
     with transaction.atomic():
         reading = Reading.objects.select_for_update().get(id=reading_id)
-        if reading.attempts != attempt or not reading.started_at:
-            return reading
-        if charge:
-            post_credit(reading.user_id, f"interpretation:{reading.pk}", -1)
         cards = list(reading.cards.order_by("position"))
         validate_interpretation(response, cards)
         response_by_id = {item.reading_card_id: item for item in response.positions}
@@ -119,10 +109,8 @@ def _save_completed_interpretation(
 
 
 @transaction.atomic
-def _save_failed_interpretation(reading_id: int, error: Exception, attempt: int) -> Reading:
-    reading = Reading.objects.select_for_update().get(id=reading_id)
-    if reading.attempts != attempt or not reading.started_at:
-        return reading
+def _save_failed_interpretation(reading_id: int, error: Exception) -> Reading:
+    reading = Reading.objects.get(id=reading_id)
     reading.interpretation_status = Reading.InterpretationStatus.FAILED
     count_event("failures")
     reading.started_at = None
@@ -134,10 +122,10 @@ def _save_failed_interpretation(reading_id: int, error: Exception, attempt: int)
 
 
 async def generate_interpretation(
-    reading_id: int, interpreter=celestial_agent, *, retry: bool = False, token_cost: int = 0, use_credit: bool = False
+    reading_id: int, interpreter=celestial_agent, *, retry: bool = False, token_cost: int = 0
 ) -> Reading:
-    reading, cards, charge = await sync_to_async(_load_for_interpretation, thread_sensitive=True)(
-        reading_id, retry=retry, token_cost=token_cost, use_credit=use_credit
+    reading, cards = await sync_to_async(_load_for_interpretation, thread_sensitive=True)(
+        reading_id, retry=retry, token_cost=token_cost
     )
     if not cards:
         return reading
@@ -155,14 +143,10 @@ async def generate_interpretation(
         validate_interpretation(response, cards)
         validate_reflective_response(reading.question, response, reading.guidance_flags)
     except Exception as error:  # Provider and schema failures share the persisted failed state.
-        return await sync_to_async(_save_failed_interpretation, thread_sensitive=True)(
-            reading_id, error, reading.attempts
-        )
+        return await sync_to_async(_save_failed_interpretation, thread_sensitive=True)(reading_id, error)
 
-    return await sync_to_async(_save_completed_interpretation, thread_sensitive=True)(
-        reading_id, response, charge=charge, attempt=reading.attempts
-    )
+    return await sync_to_async(_save_completed_interpretation, thread_sensitive=True)(reading_id, response)
 
 
-async def retry_interpretation(reading_id: int, interpreter=celestial_agent, *, use_credit: bool = False) -> Reading:
-    return await generate_interpretation(reading_id, interpreter=interpreter, retry=True, use_credit=use_credit)
+async def retry_interpretation(reading_id: int, interpreter=celestial_agent) -> Reading:
+    return await generate_interpretation(reading_id, interpreter=interpreter, retry=True)

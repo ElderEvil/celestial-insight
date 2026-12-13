@@ -1408,17 +1408,28 @@ footer p + p {
   flex: 1;
   border-top: 1px solid var(--line);
 }
-.credit-pack {
-  padding: 1.25rem;
-  margin-bottom: 1rem;
+.support {
+  max-width: 28rem;
+  margin: 1.6rem auto 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.87rem;
+  color: var(--muted);
 }
-.credit-pack p {
-  margin: 0.6rem 0;
-}
-.credit-pack form {
-  display: flex;
+.support a {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
+  gap: 0.55rem;
+  min-height: 2.8rem;
+  padding: 0.5rem 1.1rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: none;
+}
+.support a:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  background: var(--surface);
 }

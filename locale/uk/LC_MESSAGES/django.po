@@ -659,33 +659,11 @@ msgstr "Під хвилями"
 msgid "I’m listening for the current beneath your question…"
 msgstr "Прислухаюся до течії, що плине під вашим запитанням…"
 
-#, python-format
-msgid "Celestial Insight · Interpretation credits (%(count)s)"
-msgstr "Celestial Insight · Кредити на тлумачення (%(count)s)"
+msgid "Support Celestial Insight"
+msgstr "Підтримати Celestial Insight"
 
-msgid "Interpretation credits"
-msgstr "Кредити на тлумачення"
+msgid "Leave a tip"
+msgstr "Залишити чайові"
 
-msgid "After your free daily readings, you can choose to spend one credit per completed interpretation."
-msgstr "Коли безкоштовні розклади на сьогодні закінчаться, ви зможете витратити один кредит за кожне завершене тлумачення."
-
-msgid "Your balance updates when Stripe confirms payment. Refresh in a moment if needed."
-msgstr "Баланс оновиться після підтвердження оплати від Stripe. За потреби оновіть сторінку за мить."
-
-msgid "Checkout canceled."
-msgstr "Оплату скасовано."
-
-msgid "Checkout could not start. Please try again later."
-msgstr "Не вдалося розпочати оплату. Спробуйте пізніше."
-
-msgid "Test mode"
-msgstr "Тестовий режим"
-
-msgid "Buy credits"
-msgstr "Купити кредити"
-
-msgid "One-time payment via Stripe"
-msgstr "Разовий платіж через Stripe"
-
-msgid "Use 1 credit"
-msgstr "Використати 1 кредит"
+msgid "Readings are free. If you’d like to support Celestial Insight, choose any amount on Stripe."
+msgstr "Розклади безкоштовні. Якщо хочете підтримати Celestial Insight, виберіть суму на сторінці Stripe."

@@ -1,4 +1,4 @@
-"""Signed ledger entries from trusted fulfillment and interpretation code."""
+"""Internal ledger. No public endpoint can buy, award, or redeem credits."""
 
 from django.contrib.auth import get_user_model
 from django.db import transaction

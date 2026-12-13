@@ -1,0 +1,19 @@
+{% load i18n support %}
+
+{% stripe_tip_url request as tip_url %}
+{% if tip_url %}
+  <aside class="support"
+         aria-label="{% translate 'Support Celestial Insight' %}">
+    <a href="{{ tip_url }}" target="_blank" rel="noopener noreferrer">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z" />
+        <path d="m12 9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="currentColor" stroke="none" />
+      </svg>
+      {% translate "Leave a tip" %}
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 18 18 6M7 6h11v11" />
+      </svg>
+    </a>
+    <p>{% translate "Readings are free. If you’d like to support Celestial Insight, choose any amount on Stripe." %}</p>
+  </aside>
+{% endif %}
