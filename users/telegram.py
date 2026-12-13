@@ -17,7 +17,12 @@ from django.views.decorators.http import require_http_methods, require_POST
 from tarot.models import Card
 from tarot.templatetags.deck import card_title
 
-from .services.telegram_auth import TelegramAuthenticationError, telegram_account, verify_telegram_init_data
+from .services.telegram_auth import (
+    TelegramAuthenticationError,
+    issue_login_code,
+    telegram_account,
+    verify_telegram_init_data,
+)
 
 
 class MiniAppMiddleware:
@@ -74,6 +79,26 @@ def daily_card(chat_id: int, locale: str) -> str:
     return f"{_('Your card today')} · {card_title(card)}\n\n{card.localized_meaning('upright', locale)}"[:4000]
 
 
+def login_reply(message: dict, chat_id: int) -> HttpResponse:
+    sender = message.get("from", {})
+    if chat_id <= 0 or sender.get("id") != chat_id or sender.get("is_bot"):
+        return HttpResponse(status=200)
+    code = issue_login_code(chat_id)
+    instruction = _("Enter this code on the Celestial Insight website within 5 minutes. Never share it.")
+    return JsonResponse(
+        {
+            "method": "sendMessage",
+            "chat_id": chat_id,
+            "parse_mode": "HTML",
+            "protect_content": True,
+            "reply_markup": {
+                "inline_keyboard": [[{"text": str(_("Copy code")), "copy_text": {"text": code}}]],
+            },
+            "text": f"<code>{code}</code>\n\n{instruction}",
+        }
+    )
+
+
 @csrf_exempt
 @require_POST
 def webhook(request):
@@ -89,13 +114,17 @@ def webhook(request):
         if chat.get("type") != "private" or not message.get("text", "").startswith("/"):
             return HttpResponse(status=200)
         command = message["text"].split()[0].partition("@")[0]
-        if command not in {"/start", "/read", "/history", "/daily", "/help"}:
+        if command == "/start" and message["text"].split()[1:] == ["login"]:
+            command = "/login"
+        if command not in {"/login", "/start", "/read", "/history", "/daily", "/help"}:
             return HttpResponse(status=200)
         locale = "uk" if message.get("from", {}).get("language_code") == "uk" else "en"
         chat_id = int(chat["id"])
     except (AttributeError, KeyError, TypeError, ValueError):
         return HttpResponse(status=400)
     with translation.override(locale):
+        if command == "/login":
+            return login_reply(message, chat_id)
         url = request.build_absolute_uri(reverse("telegram-launch"))
         text = _("Welcome to Celestial Insight. Open a reading, or use /daily for your card of the day.")
         label = _("Begin your reading")

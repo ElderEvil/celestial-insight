@@ -1,3 +1,4 @@
+from allauth.socialaccount.providers.google.views import oauth2_callback
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -22,5 +23,9 @@ urlpatterns = [
     path("api/", api.urls),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
 ]
+
+google = settings.SOCIALACCOUNT_PROVIDERS["google"]["APP"]
+if google["client_id"] and google["secret"]:
+    urlpatterns.append(path("account/google/login/callback/", oauth2_callback, name="google_callback"))
 
 urlpatterns += [path("i18n/", include("django.conf.urls.i18n"))]

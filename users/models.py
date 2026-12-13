@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from mentors.models import Mentor
 
@@ -35,3 +36,9 @@ class CreditEntry(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=~models.Q(amount=0), name="credit_change_nonzero")]
+
+
+class TelegramLoginCode(models.Model):
+    telegram_id = models.PositiveBigIntegerField(_("Telegram ID"), primary_key=True)
+    digest = models.CharField(_("Code digest"), max_length=64, unique=True)
+    expires_at = models.DateTimeField(_("Expires at"), db_index=True)

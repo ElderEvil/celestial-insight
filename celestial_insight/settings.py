@@ -158,6 +158,7 @@ SOCIALACCOUNT_PROVIDERS = {
         },
     },
     "google": {
+        "OAUTH_PKCE_ENABLED": True,
         "APP": {
             "client_id": os.getenv("GOOGLE_CLIENT_ID"),
             "secret": os.getenv("GOOGLE_CLIENT_SECRET"),

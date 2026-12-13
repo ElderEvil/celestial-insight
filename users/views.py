@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
@@ -13,6 +14,7 @@ from tarot.services.limits import LimitReachedError, network_key, reserve
 
 from .forms import RegistrationForm
 from .models import UserProfile
+from .services.telegram_auth import TelegramAuthenticationError, redeem_login_code
 
 
 @transaction.atomic
@@ -33,7 +35,15 @@ def account(request, *, register=False):
         translation.activate("uk")
     data = request.POST if request.method == "POST" else None
     form = RegistrationForm(data) if register else AuthenticationForm(request, data=data)
-    context = {"form": form, "register": register}
+    telegram = bool(settings.TELEGRAM_CHANNEL_ENABLED and settings.TELEGRAM_WEBHOOK_SECRET)
+    google = settings.SOCIALACCOUNT_PROVIDERS["google"]["APP"]
+    context = {
+        "form": form,
+        "register": register,
+        "telegram_enabled": telegram,
+        "google_enabled": bool(google["client_id"] and google["secret"]),
+        "google_error": "google" in request.GET,
+    }
     if data is not None:
         try:
             with transaction.atomic():
@@ -44,12 +54,22 @@ def account(request, *, register=False):
             context["form"] = None
             context["error"] = _("Too many attempts. Try again tomorrow.")
             return render(request, "users/account.html", context, status=429)
-        if form.is_valid():
+        if telegram and request.POST.get("method") == "telegram":
+            try:
+                user = redeem_login_code(request.POST.get("code", "").strip())
+            except TelegramAuthenticationError:
+                context["form"] = RegistrationForm() if register else AuthenticationForm(request)
+                context["telegram_error"] = _("Invalid or expired code. Request a new one with /login.")
+                return render(request, "users/account.html", context, status=400)
+            backend = "django.contrib.auth.backends.ModelBackend"
+        elif form.is_valid():
             user = create_account(form) if register else form.get_user()
             backend = "django.contrib.auth.backends.ModelBackend" if register else user.backend
-            login(request, user, backend=backend)
-            request.session["locale"] = "uk" if translation.get_language() == "uk" else "en"
-            return redirect("tarot:history")
+        else:
+            return render(request, "users/account.html", context)
+        login(request, user, backend=backend)
+        request.session["locale"] = "uk" if translation.get_language() == "uk" else "en"
+        return redirect("tarot:history")
     return render(request, "users/account.html", context)
 
 

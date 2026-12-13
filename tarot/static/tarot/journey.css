@@ -1124,3 +1124,39 @@ footer p + p {
     padding-inline: 0.1rem;
   }
 }
+.account .provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--input);
+  padding: 0.75rem;
+  color: var(--ink);
+}
+.account .provider:hover {
+  border-color: var(--accent);
+}
+.telegram-login {
+  margin-block: 1.1rem;
+}
+.telegram-login .icon {
+  color: #85ceff;
+}
+.telegram-login form {
+  font-size: 0.9rem;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}

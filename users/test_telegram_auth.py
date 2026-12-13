@@ -161,3 +161,54 @@ def test_telegram_webhook_private_commands(client):
     assert daily == send().json()["text"]
     message["chat"]["type"] = "group"
     assert send().content == b""
+
+
+@pytest.mark.django_db
+@override_settings(TELEGRAM_CHANNEL_ENABLED=True, TELEGRAM_BOT_TOKEN=BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET=BOT_TOKEN)
+def test_website_code_signs_in_to_same_mini_app_account(client, django_user_model):
+    from users.models import TelegramLoginCode
+
+    identity = {"init_data": signed_init_data(auth_date=int(time.time()))}
+    client.post("/telegram/", identity)
+    account_id = client.session["_auth_user_id"]
+    client.post("/account/sign-out/")
+    message = {
+        "chat": {"type": "private", "id": TELEGRAM_USER_ID},
+        "text": "/start login",
+        "from": {"id": TELEGRAM_USER_ID},
+    }
+    reply = client.post(
+        "/telegram/webhook/",
+        {"message": message},
+        content_type="application/json",
+        HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=BOT_TOKEN,
+    ).json()
+    assert reply["protect_content"]
+    code = reply["text"].partition("<code>")[2].partition("</code>")[0]
+    assert code.isdigit()
+    assert reply["reply_markup"]["inline_keyboard"][0][0]["copy_text"]["text"] == code
+    assert TelegramLoginCode.objects.get().digest != code
+    payload = {"method": "telegram", "code": code}
+    assert client.post("/account/sign-in/", payload).url == "/readings/"
+    assert client.session["_auth_user_id"] == account_id
+    assert django_user_model.objects.count() == 1
+    assert not TelegramLoginCode.objects.exists()
+    client.post("/account/sign-out/")
+    assert client.post("/account/sign-in/", payload).status_code == HTTPStatus.BAD_REQUEST
+    assert "_auth_user_id" not in client.session
+
+
+@pytest.mark.django_db
+def test_replaced_and_expired_codes_cannot_be_redeemed():
+    from django.utils import timezone
+
+    from users.models import TelegramLoginCode
+    from users.services.telegram_auth import issue_login_code, redeem_login_code
+
+    first = issue_login_code(TELEGRAM_USER_ID)
+    second = issue_login_code(TELEGRAM_USER_ID)
+    with pytest.raises(TelegramAuthenticationError):
+        redeem_login_code(first)
+    TelegramLoginCode.objects.update(expires_at=timezone.now())
+    with pytest.raises(TelegramAuthenticationError):
+        redeem_login_code(second)

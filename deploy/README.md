@@ -99,3 +99,14 @@ valid, opted-in recommended spread with interpretation enabled. Manual spreads a
 draws bypass Jev. A four-second timeout, confidence below 0.75, an unknown spread, or a provider
 error keeps the local suggestion. Separate daily buckets use ACCOUNT_AI_LIMIT per network and
 SITE_AI_LIMIT across the site. Remove the key and restart to disable matching.
+
+### Browser sign-in
+
+The bot's private /login command or /start login deep link issues a 5-minute single-use code.
+Requesting another replaces it. Browser and Mini App sign-ins resolve the same Telegram identity.
+Keep TELEGRAM_WEBHOOK_SECRET private. Never log the webhook response body or the website code.
+
+For optional Google login, configure a Web application OAuth client with the exact authorized redirect URI
+`https://celestial-insight.evillab.tech/account/google/login/callback/`. Set GOOGLE_CLIENT_ID and
+GOOGLE_CLIENT_SECRET in celestial-runtime, update the encrypted recovery copy, and restart the web deployment.
+Both values are required to expose the button and callback. Verify with a test account after enabling it.

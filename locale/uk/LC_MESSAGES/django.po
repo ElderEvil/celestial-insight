@@ -526,3 +526,33 @@ msgstr "Відкрити Telegram"
 
 msgid "Continue in browser"
 msgstr "Продовжити в браузері"
+
+msgid "Enter this code on the Celestial Insight website within 5 minutes. Never share it."
+msgstr "Введіть цей код на сайті Celestial Insight протягом 5 хвилин. Нікому його не повідомляйте."
+
+msgid "Invalid or expired code. Request a new one with /login."
+msgstr "Код неправильний або термін його дії минув. Отримайте новий за допомогою /login."
+
+msgid "Google sign-in was interrupted. Try again or use another method."
+msgstr "Вхід через Google перервано. Спробуйте ще раз або виберіть інший спосіб."
+
+msgid "Continue with Google"
+msgstr "Продовжити з Google"
+
+msgid "Continue with Telegram"
+msgstr "Продовжити з Telegram"
+
+msgid "Open @evil_celestial_bot, tap Start or send /login, then paste your code here. It expires in 5 minutes."
+msgstr "Відкрийте @evil_celestial_bot, натисніть «Старт» або надішліть /login і вставте код сюди. Він діє 5 хвилин."
+
+msgid "Get a Telegram code"
+msgstr "Отримати код у Telegram"
+
+msgid "One-time code"
+msgstr "Одноразовий код"
+
+msgid "or use a password"
+msgstr "або за допомогою пароля"
+
+msgid "Copy code"
+msgstr "Копіювати код"
