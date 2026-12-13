@@ -43,7 +43,7 @@ def build_interpretation_prompt(reading: Reading, cards: list[ReadingCard]) -> s
             f"Mentor style: {mentor_style}",
             f"Purpose: {SPREAD_PURPOSE.get(reading.reading_type, '')}",
             f"Theme: {reading.theme}. Intent: {reading.intent}. Tone: {TONE_PROMPTS[modifier]}",
-            f"Safety: {safety_prompt_context(reading.question)}",
+            f"Safety: {safety_prompt_context(reading.question, reading.guidance_flags)}",
             "Use reflective, non-deterministic language. The saved draw is authoritative:",
             *card_lines,
         ]
@@ -141,7 +141,7 @@ async def generate_interpretation(
             result = await interpreter.run(prompt, deps=deps)
         response = result.data
         validate_interpretation(response, cards)
-        validate_reflective_response(reading.question, response)
+        validate_reflective_response(reading.question, response, reading.guidance_flags)
     except Exception as error:  # Provider and schema failures share the persisted failed state.
         return await sync_to_async(_save_failed_interpretation, thread_sensitive=True)(reading_id, error)
 

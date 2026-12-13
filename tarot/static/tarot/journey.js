@@ -21,7 +21,7 @@ function prepareForm() {
   }
   const update = () => {
     const auto = spread.value === "suggest";
-    const match = form.elements.use_jev;
+    const match = form.elements.use_jev_guidance;
     if (match && (!auto || form.elements.cards_only.checked)) match.checked = false;
     const key = auto ? suggestions[intent.value + ":" + theme.value]?.[0] : spread.value;
     const label = Array.from(spread.options).find((option) => option.value === key)?.text;

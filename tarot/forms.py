@@ -15,7 +15,7 @@ class ReadingJourneyForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3, "placeholder": _("What is on your mind?")}),
     )
     reading_type = forms.ChoiceField(label=_("Spread"), choices=[], initial="three_card_spread")
-    use_jev = forms.BooleanField(required=False)
+    use_jev_guidance = forms.BooleanField(required=False)
     cards_only = forms.BooleanField(required=False, label=_("Card meanings only"))
     intent = forms.ChoiceField(
         label=_("Intent"),
@@ -63,7 +63,9 @@ class ReadingJourneyForm(forms.Form):
     @property
     def spread_hints(self) -> dict[str, str]:
         return {
-            "jev": _("If Jev is unsure or unavailable, your theme and intent will guide the choice."),
+            "jev": _(
+                "We save safety flags with your reading. If Jev is unsure or unavailable, we use your theme and intent."
+            ),
             "single_card": _("1 card · Focus on one idea or a single next step."),
             "three_card_spread": _("3 cards · See how a situation is unfolding."),
             "celtic_cross_spread": _("10 cards · Look at a situation from several angles."),
@@ -90,7 +92,9 @@ class ReadingJourneyForm(forms.Form):
         for field in ("intent", "tone", "theme"):
             if not data.get(field):
                 data[field] = self.fields[field].initial
-        data["use_jev"] = data.get("use_jev") and data.get("reading_type") == "suggest" and not data.get("cards_only")
+        data["use_jev_guidance"] = (
+            data.get("use_jev_guidance") and data.get("reading_type") == "suggest" and not data.get("cards_only")
+        )
         if data.get("reading_type") == "suggest":
             suggestions = suggest_spreads(ValidIntentOptions(data["intent"]), ThemeOptions(data["theme"]))
             data["reading_type"] = suggestions[0].value

@@ -19,6 +19,7 @@ from tarot.services.activity import count_event
 from tarot.services.draw_service import persist_draw
 from tarot.services.interpretation_service import generate_interpretation, retry_interpretation
 from tarot.services.limits import LIMIT_MESSAGE, LimitReachedError, network_key, reserve
+from tarot.services.question_classifier import Classification, classify_for_draw
 from tarot.services.spread_match import match_spread
 
 ANONYMOUS_OWNER_SESSION_KEY = "tarot_anonymous_owner_key"
@@ -111,12 +112,11 @@ def reading_journey(request):
     request.session["locale"] = form.cleaned_data["locale"]
     request.session["cards_only"] = form.cleaned_data["cards_only"]
     owner_key = get_anonymous_owner_key(request)
+    result = Classification()
+    if form.cleaned_data["use_jev_guidance"]:
+        result = classify_for_draw(form.cleaned_data["question"], network_key(request))
     try:
-        if form.cleaned_data["use_jev"]:
-            form.cleaned_data["reading_type"] = match_spread(
-                form.cleaned_data["question"], form.cleaned_data["reading_type"], network_key(request)
-            )
-        reading = create_draw(request, form, owner_key)
+        reading = create_draw(request, form, owner_key, result)
     except LimitReachedError:
         form.add_error(None, _("Daily draw limit reached. Please try again tomorrow."))
         template = "tarot/partials/journey_form.html" if is_htmx(request) else "tarot/journey.html"
@@ -136,7 +136,7 @@ def reading_journey(request):
 
 
 @transaction.atomic
-def create_draw(request, form, owner_key):
+def create_draw(request, form, owner_key, result: Classification):
     key = network_key(request)
     reserve(f"draw:{key}", 50)
     reading = Reading.objects.create(
@@ -148,7 +148,8 @@ def create_draw(request, form, owner_key):
         anonymous_owner_key="" if request.user.is_authenticated else owner_key,
         mentor=form.cleaned_data["mentor"],
         question=form.cleaned_data["question"],
-        reading_type=form.cleaned_data["reading_type"],
+        reading_type=match_spread(result, form.cleaned_data["reading_type"]),
+        guidance_flags=list(result.flags) or None,
         locale=form.cleaned_data["locale"],
     )
     count_event("draws")

@@ -96,9 +96,17 @@ and confirm the menu and webhook via the Bot API.
 Set TAROT_JEV_API_KEY in celestial-runtime and restart the deployment to enable TypeSafe Jev.
 With this key absent, the consent checkbox stays hidden. Jev receives only the question on a
 valid, opted-in recommended spread with interpretation enabled. Manual spreads and card-only
-draws bypass Jev. A four-second timeout, confidence below 0.75, an unknown spread, or a provider
-error keeps the local suggestion. Separate daily buckets use ACCOUNT_AI_LIMIT per network and
-SITE_AI_LIMIT across the site. Remove the key and restart to disable matching.
+draws bypass Jev. Consent from the former spread-only checkbox does not enable classification.
+
+The classifier sends one request with eight choices, a four-second deadline and no SDK retries.
+Scope takes precedence over topic. Only known answers with confidence of at least 0.75 are
+accepted independently. Ambiguous recommendations, timeouts, errors and exhausted quotas
+keep the local theme and intent suggestion. Separate daily buckets use ACCOUNT_AI_LIMIT
+per network and SITE_AI_LIMIT across the site. Remove the key and restart to disable matching.
+
+Only positive safety and sensitivity flags are retained in Reading.guidance_flags alongside
+the saved draw. The full response and confidence scores are discarded. Local safety rules
+always run for interpretations. Retries reuse stored flags without another Jev call.
 
 ### Browser sign-in
 

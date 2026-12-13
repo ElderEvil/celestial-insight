@@ -488,11 +488,11 @@ msgstr "Згорнути"
 msgid "OpenAI via OpenRouter"
 msgstr "OpenAI через OpenRouter"
 
-msgid "Send my question to TypeSafe Jev to choose a spread"
-msgstr "Надіслати моє запитання до TypeSafe Jev для вибору розкладу"
+msgid "Send my question to TypeSafe Jev to choose a spread and flag sensitive topics for a gentler, safer reading."
+msgstr "Надіслати моє запитання до TypeSafe Jev, щоб обрати розклад і виявити чутливі теми для делікатнішого й безпечнішого тлумачення."
 
-msgid "If Jev is unsure or unavailable, your theme and intent will guide the choice."
-msgstr "Якщо Jev не впевнений у виборі або недоступний, розклад визначать ваші тема й намір."
+msgid "We save safety flags with your reading. If Jev is unsure or unavailable, we use your theme and intent."
+msgstr "Позначки про чутливі теми зберігаємо разом із читанням. Якщо Jev не впевнений у виборі або недоступний, спираємося на ваші тему й намір."
 
 msgid "The deck is unavailable. Please try again later."
 msgstr "Колода недоступна. Спробуйте пізніше."

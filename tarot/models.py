@@ -112,6 +112,7 @@ class Reading(models.Model):
     intent = models.CharField(_("Intent"), max_length=24, default="self_reflection")
     tone = models.CharField(_("Tone"), max_length=16, default="casual")
     theme = models.CharField(_("Theme"), max_length=32, default="general_guidance")
+    guidance_flags = models.JSONField(null=True, editable=False)
     audience_key = models.CharField(max_length=64, blank=True, editable=False)
     started_at = models.DateTimeField(null=True, editable=False)
     attempts = models.PositiveSmallIntegerField(default=0, editable=False)

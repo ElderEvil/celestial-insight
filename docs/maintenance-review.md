@@ -7,10 +7,8 @@
 - Removed the unreferenced question validator and random spread selector. Both current web and API paths still have consumers. In particular, the support agent validates API questions before a draw.
 - On the same local host, three alternating runs of each container with networking disabled loaded Django and resolved the URL configuration. Median process peak RSS went from 96.8 to 89.4 MiB. Median CPU time went from 2.213 to 2.135 seconds. These startup samples do not measure sustained traffic. Keep resource limits unchanged until there are peak readings under concurrent interpretation requests.
 
-## Next Jev experiment
+## Jev routing
 
-The current opt-in web flow uses one Jev request to select among active spreads. Keep manual spreads and cards-only draws local. Keep the four-second deadline, quota checks and local theme/intent fallback in `tarot/services/spread_match.py`.
+The opt-in classifier now checks scope, theme, intent, emotional sensitivity and four safety categories together. The [deployment guide](../deploy/README.md#optional-spread-matching) describes the fallback and storage rules.
 
-Try a second Choice in the same `system_one` call to distinguish one immediate action, a timeline, and a multi-factor question. Use only the question already submitted for spread matching. Test whether the extra classification can prevent a broad topic from overriding a specific request, such as “What one step can I take at work today?” Keep the existing local choice when the result is uncertain. Never change the selected guide, tone or provider on this signal.
-
-Compare the existing and proposed recommendations on synthetic English and Ukrainian questions covering all five spreads, ambiguous requests and explicit requests for a single step. Record agreement with human labels, fallback rate, latency and billed usage. Check per-question pricing before rollout. Avoid storing raw visitor questions in telemetry. Changing provider routing or sending data for additional purposes would require revisiting the consent text.
+Two synthetic live checks covered one English question about a single step at work and one Ukrainian question expressing fear about medication costs. Jev recognized the requested scope in the first and returned health, financial and sensitivity flags in the second. These are smoke checks. Measure accuracy on a larger labeled bilingual sample before changing the confidence threshold. Track billed usage as well as HTTP calls because one request contains multiple questions. Keep raw visitor questions out of telemetry.
