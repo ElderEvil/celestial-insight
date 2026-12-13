@@ -18,11 +18,9 @@ from tarot.models import Reading
 from tarot.services.activity import count_event
 from tarot.services.draw_service import persist_draw
 from tarot.services.interpretation_service import generate_interpretation, retry_interpretation
-from tarot.services.limits import LIMIT_MESSAGE, AccountLimitError, LimitReachedError, network_key, reserve
+from tarot.services.limits import LIMIT_MESSAGE, LimitReachedError, network_key, reserve
 from tarot.services.question_classifier import Classification, classify_for_draw
 from tarot.services.spread_match import match_spread
-from users.services.credits import balance
-from users.services.payments import can_buy, offer
 
 ANONYMOUS_OWNER_SESSION_KEY = "tarot_anonymous_owner_key"
 
@@ -78,13 +76,7 @@ def history(request):
         and owner
         and Reading.objects.filter(user__isnull=True, anonymous_owner_key=owner).exists()
     )
-    context = {"page": page, "claimable": claimable}
-    if request.user.is_authenticated:
-        context.update(
-            credits=balance(request.user.pk),
-            offer=None if request.session.get("telegram_mini_app") else offer(request.user),
-        )
-    return render(request, "tarot/history.html", context)
+    return render(request, "tarot/history.html", {"page": page, "claimable": claimable})
 
 
 def get_owned_reading(request, reading_id: int) -> Reading:
@@ -177,28 +169,18 @@ def reading_detail(request, reading_id: int):
 def reading_interpret(request, reading_id: int, *, retry: bool = False):
     reading = get_owned_reading(request, reading_id)
     action = retry_interpretation if retry else generate_interpretation
-    limited = None
+    limited = False
     try:
-        if request.user.is_authenticated and request.POST.get("use_credit") == "yes":
-            async_to_sync(action)(reading.id, use_credit=True)
-        else:
-            async_to_sync(action)(reading.id)
-    except LimitReachedError as error:
-        limited = error
+        async_to_sync(action)(reading.id)
+    except LimitReachedError:
+        limited = True
     if is_htmx(request) or limited:
         reading = get_owned_reading(request, reading.id)
-        context = {"reading": reading, "limited": LIMIT_MESSAGE if limited else None}
-        if isinstance(limited, AccountLimitError) and request.user.is_authenticated:
-            context.update(
-                credits=balance(request.user.pk),
-                can_buy=not request.session.get("telegram_mini_app") and can_buy(request.user),
-                retry=retry,
-            )
         with translation.override(reading.locale):
             return render(
                 request,
                 "tarot/partials/reading.html" if is_htmx(request) else "tarot/reading_detail.html",
-                context,
+                {"reading": reading, "limited": LIMIT_MESSAGE if limited else None},
                 status=429 if limited else 200,
             )
     return redirect("tarot:reading-detail", reading_id=reading.id)

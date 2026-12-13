@@ -8,37 +8,6 @@
 {% block content %}
   <section class="history">
     <h1>{% translate "My readings" %}</h1>
-    {% if offer or credits %}
-      <section class="panel credit-pack">
-        <strong>{% translate "Interpretation credits" %} · {{ credits }}</strong>
-        <p>
-          {% translate "After your free daily readings, you can choose to spend one credit per completed interpretation." %}
-        </p>
-        {% if request.GET.checkout == "return" %}
-          <p role="status">
-            {% translate "Your balance updates when Stripe confirms payment. Refresh in a moment if needed." %}
-          </p>
-        {% elif request.GET.checkout == "cancel" %}
-          <p role="status">{% translate "Checkout canceled." %}</p>
-        {% elif request.GET.checkout == "error" %}
-          <p role="alert">{% translate "Checkout could not start. Please try again later." %}</p>
-        {% endif %}
-        {% if offer %}
-          <form method="post" action="{% url 'checkout' %}">
-            {% csrf_token %}
-            <input type="hidden" name="quote" value="{{ offer.quote }}" />
-            <input type="hidden" name="locale" value="{{ LANGUAGE_CODE }}" />
-            <button class="secondary">
-              {% if offer.test %}
-                {% translate "Test mode" %} ·
-              {% endif %}
-              {% translate "Buy credits" %} × {{ offer.credits }} · USD {{ offer.price }}
-            </button>
-            <small>{% translate "One-time payment via Stripe" %}</small>
-          </form>
-        {% endif %}
-      </section>
-    {% endif %}
     {% if claimable %}
       <form class="claim" method="post" action="{% url 'tarot:claim-readings' %}">
         {% csrf_token %}
@@ -86,5 +55,6 @@
         <a href="{% url 'register' %}?locale={{ LANGUAGE_CODE }}">{% translate "Create a free account" %}</a>
       </footer>
     {% endif %}
+    {% include "tarot/partials/support.html" %}
   </section>
 {% endblock content %}

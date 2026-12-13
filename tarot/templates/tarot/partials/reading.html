@@ -41,19 +41,6 @@
              aria-label="{% translate 'Interpretation' %}">
       {% if limited %}
         <p role="alert">{{ limited }}</p>
-        {% if credits %}
-          {% include "tarot/partials/ai_privacy.html" %}
-          {% url 'tarot:reading-retry' reading.id as retry_url %}
-          {% url 'tarot:reading-interpret' reading.id as interpret_url %}
-          <form method="post"
-                action="{% if retry %}{{ retry_url }}{% else %}{{ interpret_url }}{% endif %}">
-            {% csrf_token %}
-            <button class="secondary" name="use_credit" value="yes">{% translate "Use 1 credit" %}</button>
-          </form>
-        {% elif can_buy %}
-          <a class="secondary"
-             href="{% url 'tarot:history' %}?locale={{ reading.locale }}">{% translate "Buy credits" %}</a>
-        {% endif %}
       {% elif reading.interpretation_status == "completed" %}
         <h2>{{ voice.heading }}</h2>
         <p class="insight">{{ reading.celestial_insight|linebreaksbr }}</p>
@@ -168,5 +155,6 @@
         </p>
       {% endif %}
     </footer>
+    {% include "tarot/partials/support.html" %}
   </article>
 {% endwith %}
