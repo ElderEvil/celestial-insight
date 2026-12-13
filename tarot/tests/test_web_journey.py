@@ -93,7 +93,7 @@ def test_htmx_creation_returns_only_journey_region(client, journey_catalogue):
     assert b'id="journey-region"' in response.content
     assert b"<html" not in response.content
     assert response.content.count(b'class="card-art"') == Reading.objects.get().cards.count()
-    assert b"Interpretation is pending" in response.content
+    assert b"weighing the symbols" in response.content
     assert b'hx-trigger="load"' in response.content
 
 
@@ -335,3 +335,35 @@ def test_guide_invitation_keeps_provider_in_privacy_details(client, settings):
         assert "OpenRouter" in note.text
         assert "OpenAI" not in panel.text
         assert greeting in panel.text
+
+
+@pytest.mark.django_db
+def test_history_restore_remembers_only_an_active_guide(client):
+    call_command("seed_demo", verbosity=0)
+    guide = Mentor.objects.get(slug="milo-starwhisk")
+    client.post("/", journey_payload(guide, cards_only="on"))
+    page = client.get("/?locale=en", HTTP_HX_HISTORY_RESTORE_REQUEST="true")
+    assert f'name="mentor" value="{guide.pk}" checked' in page.content.decode()
+    assert b"What should I notice this week?" not in page.content
+
+    guide.is_active = False
+    guide.save(update_fields=["is_active"])
+    default = Mentor.objects.get(slug="neutral-reader")
+    page = client.get("/?locale=en", HTTP_HX_HISTORY_RESTORE_REQUEST="true")
+    assert f'name="mentor" value="{default.pk}" checked' in page.content.decode()
+    assert b"milo-starwhisk" not in page.content
+
+
+@pytest.mark.django_db
+def test_guide_voice_follows_the_draw_into_the_interpretation(client):
+    from tarot.guide_voices import VOICES
+    from tarot.services.interpretation_service import build_interpretation_prompt
+
+    call_command("seed_demo", verbosity=0)
+    assert set(Mentor.objects.filter(is_active=True).values_list("slug", flat=True)) == VOICES.keys()
+    guide = Mentor.objects.get(slug="milo-starwhisk")
+    response = client.post("/", journey_payload(guide, cards_only="on"))
+    assert b'data-reader="milo-starwhisk"' in client.get(response.url).content
+    reading = Reading.objects.get()
+    prompt = build_interpretation_prompt(reading, list(reading.cards.select_related("card")))
+    assert VOICES[guide.slug].direction in prompt

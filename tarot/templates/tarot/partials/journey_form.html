@@ -69,21 +69,26 @@
       </legend>
       <div class="mentor-list" id="guides">
         {% for mentor in mentors %}
+          {% with voice=mentor|guide_voice %}
           <label class="mentor-card">
-            <input type="radio" name="mentor" value="{{ mentor.pk }}"{% if form.mentor.value|stringformat:"s" == mentor.pk|stringformat:"s" %} checked{% elif not form.mentor.value and forloop.first %} checked{% endif %}>
+            <input type="radio" data-reader="{{ mentor.slug }}" data-prompt="{{ voice.prompt }}" aria-describedby="guide-{{ mentor.pk }}" name="mentor" value="{{ mentor.pk }}"{% if form.mentor.value|stringformat:"s" == mentor.pk|stringformat:"s" %} checked{% elif not form.mentor.value and forloop.first %} checked{% endif %}>
             {% include "tarot/partials/portrait.html" %}
             <span>{{ mentor.localized_display_name|short_name }}</span>
-            <span class="visually-hidden">{{ mentor.localized_biography }}</span>
             <svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
           </label>
+          <div class="guide-note" data-guide="{{ mentor.pk }}">
+            <p id="guide-{{ mentor.pk }}">{% include "tarot/partials/guide_mark.html" %}{{ voice.greeting }}</p>
+            {% if mentor.localized_biography %}
+              <details>
+                <summary>{% blocktranslate with name=mentor.localized_display_name|short_name %}About {{ name }}{% endblocktranslate %}</summary>
+                <p>{{ mentor.localized_biography }}</p>
+              </details>
+            {% endif %}
+          </div>
+          {% endwith %}
         {% endfor %}
       </div>
       {{ form.mentor.errors }}
-      <div class="bios" aria-live="polite">
-        {% for mentor in mentors %}
-          <p data-guide="{{ mentor.pk }}">{{ mentor.localized_biography }}</p>
-        {% endfor %}
-      </div>
     </fieldset>
     <details class="preferences"{% if form.intent.errors or form.tone.errors or form.theme.errors %} open{% endif %}>
       <summary>

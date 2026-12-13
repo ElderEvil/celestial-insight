@@ -6,6 +6,8 @@ from django.conf import settings
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
+from tarot.guide_voices import VOICES
+
 register = template.Library()
 
 # Each major arcana has its own emblem in a 64 by 64 view box.
@@ -154,17 +156,7 @@ def ai_provider() -> str:
     return _("OpenAI via OpenRouter") if settings.TAROT_OPENROUTER_API_KEY else "OpenAI"
 
 
-GUIDE_INVITATIONS = {
-    "neutral-reader": _("What catches your eye first? Let’s explore how it connects to your question."),
-    "milo-starwhisk": _("Take a breath. We can sit with the cards for a moment and see what feels familiar."),
-    "vespera-glint": _("Look for a pattern in the symbols. I can help you trace it back to your question."),
-    "sister-morrow": _("What memory stirs as you look at the cards? We can linger there together."),
-    "elaria-nightglass": _("A familiar symbol can look different in a new light. Shall we look again together?"),
-    "brother-thalos": _("Let the waters settle. What do you see beneath the surface of your question?"),
-}
-
-
 @register.filter
-def guide_invitation(mentor):
+def guide_voice(mentor):
     slug = mentor.slug if mentor and mentor.is_active else None
-    return GUIDE_INVITATIONS.get(slug, GUIDE_INVITATIONS["neutral-reader"])
+    return VOICES.get(slug, VOICES["neutral-reader"])

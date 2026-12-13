@@ -1,5 +1,6 @@
 {% load i18n deck %}
-<article id="journey-region" class="reading" tabindex="-1" data-title="{% translate 'Your reading · Celestial Insight' %}">
+{% with voice=reading.mentor|guide_voice %}
+<article id="journey-region" class="reading"{% if reading.mentor.is_active %} data-reader="{{ reading.mentor.slug }}"{% endif %} tabindex="-1" data-title="{% translate 'Your reading · Celestial Insight' %}">
   <div class="row reading-tools">
     <span class="saved">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
@@ -10,7 +11,9 @@
   <header class="reading-header">
     {% if reading.mentor.is_active and reading.mentor.managed_image_path %}
       <div class="guide-portrait">
+        {% include "tarot/partials/guide_mark.html" %}
         {% include "tarot/partials/portrait.html" with mentor=reading.mentor large=True %}
+        {% include "tarot/partials/guide_mark.html" %}
       </div>
     {% endif %}
     <div class="byline">
@@ -32,7 +35,7 @@
     {% if limited %}
       <p role="alert">{{ limited }}</p>
     {% elif reading.interpretation_status == "completed" %}
-      <h2>{% translate "Your reading" %}</h2>
+      <h2>{{ voice.heading }}</h2>
       <p class="insight">{{ reading.celestial_insight|linebreaksbr }}</p>
     {% elif reading.interpretation_status == "failed" %}
       <div>
@@ -54,12 +57,12 @@
       {% endif %}
     {% else %}
       {% if auto_interpret %}
-        <p class="progress">{% translate "Your cards are saved. Interpretation is pending." %}</p>
+        <p class="progress">{{ voice.progress }}</p>
       {% elif reading.started_at %}
         <p>{% translate "Your interpretation is in progress. Refresh in a moment to see it." %}</p>
       {% else %}
         <div>
-          <p>{{ reading.mentor|guide_invitation }}</p>
+          <p>{{ voice.invitation }}</p>
           {% include "tarot/partials/ai_privacy.html" %}
         </div>
       {% endif %}
@@ -117,3 +120,4 @@
     {% endif %}
   </footer>
 </article>
+{% endwith %}

@@ -96,6 +96,9 @@ def reading_journey(request):
         translation.activate(locale)
         count_event("visits")
         form = ReadingJourneyForm(initial={"locale": locale, "cards_only": request.session.get("cards_only", False)})
+        last_guide = request.session.get("last_guide")
+        if last_guide and any(guide.pk == last_guide for guide in form.fields["mentor"].queryset):
+            form.initial["mentor"] = last_guide
         return render(request, "tarot/journey.html", journey_context(form, locale))
 
     locale = get_journey_locale(request.POST.get("locale"))
@@ -118,6 +121,7 @@ def reading_journey(request):
         form.add_error(None, _("Daily draw limit reached. Please try again tomorrow."))
         template = "tarot/partials/journey_form.html" if is_htmx(request) else "tarot/journey.html"
         return render(request, template, journey_context(form, form.cleaned_data["locale"]), status=429)
+    request.session["last_guide"] = reading.mentor_id
     if is_htmx(request):
         reading = get_owned_reading(request, reading.id)
         response = render(

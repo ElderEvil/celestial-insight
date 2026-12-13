@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from tarot.agents.celestial_agent import CelestialInsightResponse, celestial_agent
 from tarot.agents.common import ReadingDependencies
+from tarot.guide_voices import VOICES
 from tarot.intents import ToneOptions, ValidIntentOptions
 from tarot.models import Reading, ReadingCard
 from tarot.safety import safety_prompt_context, validate_reflective_response
@@ -30,6 +31,9 @@ def build_interpretation_prompt(reading: Reading, cards: list[ReadingCard]) -> s
     mentor_style = (
         reading.mentor.style_instruction or reading.mentor.specialization if reading.mentor else "calm and thoughtful"
     )
+    voice = VOICES.get(reading.mentor.slug) if reading.mentor and reading.mentor.is_active else None
+    if voice:
+        mentor_style = f"{mentor_style} {voice.direction}"
     modifier = TONE_MODIFIERS[ValidIntentOptions(reading.intent), ToneOptions(reading.tone)]
     card_lines = [_card_line(item, reading.locale) for item in cards]
     return "\n".join(

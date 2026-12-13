@@ -583,3 +583,78 @@ msgstr "Для особистого читання ми передаємо ва�
 
 msgid "Your question and cards will be saved."
 msgstr "Ваше запитання й карти буде збережено."
+
+msgid "About %(name)s"
+msgstr "Про наставника · %(name)s"
+
+msgid "I’ll lay out a few perspectives. You decide which one fits."
+msgstr "Я покажу кілька поглядів на ситуацію. Виберіть той, що вам ближчий."
+
+msgid "What would you like to see more clearly?"
+msgstr "Що вам хочеться зрозуміти краще?"
+
+msgid "A closer look"
+msgstr "Погляд зблизька"
+
+msgid "I’m weighing the symbols against your question…"
+msgstr "Зіставляю символи з вашим запитанням…"
+
+msgid "Pull up a chair. The kettle’s on, and we’ve got time."
+msgstr "Сідайте ближче. Чайник уже на вогні, а ми нікуди не поспішаємо."
+
+msgid "What’s been on your heart lately?"
+msgstr "Що у вас останнім часом на серці?"
+
+msgid "A thought over tea"
+msgstr "За чашкою чаю"
+
+msgid "Let me sit with your cards for a moment…"
+msgstr "Дайте мені хвильку побути з вашими картами…"
+
+msgid "I look for the pattern behind a choice. Let’s see what repeats."
+msgstr "Шукаю закономірності у ваших рішеннях. Подивімося, що повторюється."
+
+msgid "Which pattern are you trying to understand?"
+msgstr "Яку закономірність ви хочете зрозуміти?"
+
+msgid "The signal in the noise"
+msgstr "Сигнал серед шуму"
+
+msgid "I’m checking for patterns in the spread…"
+msgstr "Шукаю закономірності в розкладі…"
+
+msgid "We can take our time with the memories these cards bring up."
+msgstr "Ми можемо неквапно розглянути спогади, які пробудять ці карти."
+
+msgid "What are you holding on to?"
+msgstr "Що ви досі бережете в собі?"
+
+msgid "By candlelight"
+msgstr "При світлі свічки"
+
+msgid "I’m tracing the thread of memory in your cards…"
+msgstr "Шукаю нитку спогадів у ваших картах…"
+
+msgid "A question can have many faces. Shall we turn it toward the light?"
+msgstr "У запитання буває багато граней. Повернемо його до світла?"
+
+msgid "Which moment keeps coming back to you?"
+msgstr "До якої миті ви подумки повертаєтесь?"
+
+msgid "Through the looking glass"
+msgstr "У задзеркаллі"
+
+msgid "I’m looking at your question from another angle…"
+msgstr "Дивлюся на ваше запитання під іншим кутом…"
+
+msgid "Even a quiet sea has currents. Let’s listen for what moves beneath."
+msgstr "Навіть у тихому морі є течії. Прислухаймося до того, що рухається в глибині."
+
+msgid "What still stirs beneath the surface?"
+msgstr "Що досі хвилює вас у глибині душі?"
+
+msgid "Beneath the tide"
+msgstr "Під хвилями"
+
+msgid "I’m listening for the current beneath your question…"
+msgstr "Прислухаюся до течії, що плине під вашим запитанням…"

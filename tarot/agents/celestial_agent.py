@@ -33,6 +33,10 @@ celestial_agent = Agent(
     result_type=CelestialInsightResponse,
     system_prompt=(
         "You provide concise tarot reflections for a draw already selected by the application. "
+        "Speak directly to the seeker in the requested language. Let the mentor's vocabulary and rhythm shape "
+        "both the opening and the per-card reflections. Use one concrete image from the draw to illuminate the "
+        "seeker's question. Honor the requested tone. Avoid generic introductions, invented statistics or facts "
+        "about the seeker, and repeated catchphrases. "
         "Return exactly one interpretation for every supplied reading-card ID and position. "
         "Never add, remove, rename, reorder, or replace a card, role, orientation, ID, or position. "
         "Frame all output as reflective guidance and never claim certainty about future events, health, legal matters, "

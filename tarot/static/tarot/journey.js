@@ -27,9 +27,11 @@ function prepareForm() {
     const label = Array.from(spread.options).find((option) => option.value === key)?.text;
     form.querySelector("#suggestion").textContent = (auto && label ? label + " · " : "") + (hints[key] || "");
     if (match?.checked) form.querySelector("#suggestion").textContent = hints.jev;
-    form.querySelectorAll("[data-guide]").forEach((bio) => {
-      bio.hidden = form.elements.mentor.value !== bio.dataset.guide;
-    });
+    const selected = form.querySelector(".mentor-card input:checked");
+    if (selected) {
+      form.closest(".workspace").dataset.reader = selected.dataset.reader;
+      question.placeholder = selected.dataset.prompt;
+    }
   };
   form.onchange = update;
   update();
@@ -94,6 +96,16 @@ function showNetworkError() {
   warning.hidden = false;
   warning.scrollIntoView({ block: "nearest" });
 }
+
+// Back/Forward replaces the whole body without an afterSwap event.
+document.addEventListener("htmx:historyRestore", () => {
+  revealObserver?.disconnect();
+  unseenCards.clear();
+  prepareForm();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) prepareForm();
+});
 
 document.addEventListener("htmx:beforeRequest", () => {
   document.querySelector("#network-error").hidden = true;

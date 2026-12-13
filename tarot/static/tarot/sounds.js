@@ -1,7 +1,6 @@
 // Synthesize short cues locally, only after the listener opts in.
 (() => {
-  const button = document.querySelector(".sound-toggle");
-  if (!button || !window.AudioContext) return;
+  if (!window.AudioContext) return;
 
   const key = "celestial.sound";
   let enabled = false;
@@ -13,6 +12,9 @@
   }
 
   function showState() {
+    const button = document.querySelector(".sound-toggle");
+    if (!button) return;
+    button.hidden = false;
     button.setAttribute("aria-pressed", String(enabled));
     button.title = enabled ? button.dataset.disable : button.dataset.enable;
   }
@@ -72,8 +74,9 @@
   }
 
   showState();
-  button.hidden = false;
-  button.addEventListener("click", () => {
+  document.addEventListener("htmx:historyRestore", showState);
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".sound-toggle")) return;
     enabled = !enabled;
     if (enabled) play(chime);
     else if (audio) {
