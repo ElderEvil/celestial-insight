@@ -57,7 +57,7 @@ class ReadingJourneyForm(forms.Form):
             (key.value, _(spread.name)) for key, spread in SPREADS.items() if spread.is_active
         ]
         self.fields["reading_type"].widget.attrs["aria-describedby"] = "suggestion"
-        self.fields["mentor"].queryset = Mentor.objects.filter(is_active=True).order_by("name")
+        self.fields["mentor"].queryset = Mentor.objects.filter(is_active=True).order_by("mystical_level", "name")
 
     @property
     def spread_hints(self) -> dict[str, str]:

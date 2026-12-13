@@ -1,8 +1,10 @@
 from http import HTTPStatus
 
 import pytest
+from django.core.management import call_command
 from model_bakery import baker
 
+from mentors.models import Mentor
 from tarot.models import Reading
 from tarot.views import ANONYMOUS_OWNER_SESSION_KEY
 
@@ -252,3 +254,24 @@ def test_long_question_and_large_draw_have_navigation(client, journey_catalogue)
     assert question.strip() in page.content.decode()
     assert b'href="#card-10"' in page.content
     assert b'id="card-10"' in page.content
+
+
+@pytest.mark.django_db
+def test_expanded_catalogue_preserves_default_and_chosen_portrait(client):
+    call_command("seed_demo", verbosity=0)
+    default = Mentor.objects.get(slug="lolly-kiddie")
+    chosen = Mentor.objects.get(slug="vespera-glint")
+    page = client.get("/")
+    assert f'name="mentor" value="{default.pk}" checked' in page.content.decode()
+    assert b"All guides (7)" in page.content
+
+    invalid = client.post("/", journey_payload(chosen, question=""))
+    assert f'name="mentor" value="{chosen.pk}" checked' in invalid.content.decode()
+
+    response = client.post("/", journey_payload(chosen, cards_only="on", locale="uk"))
+    assert Reading.objects.get().mentor_id == chosen.pk
+    for url in (response.url, "/readings/?locale=uk"):
+        content = client.get(url).content.decode()
+        assert 'data-portrait="mentors/vespera.jpg"' in content
+        assert "/static/mentors/vespera.webp" in content
+        assert "Веспера Глінт" in content

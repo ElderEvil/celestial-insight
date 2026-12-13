@@ -78,7 +78,7 @@
       "visual_description": "A cracked porcelain mask covers half her face, revealing one glowing violet eye. Her robes shimmer with constellations that shift from reading to reading. Her tarot deck is circular, and each card feels warm or cold to the touch, as if carrying its own weather.",
       "managed_image_path": "mentors/elaria.jpg",
       "content_source": "celestial-neutral/src/data/mentors.py and assets/mentors/elaria.jpg; curated 2026-10-30",
-      "is_active": false,
+      "is_active": true,
       "created_at": "2026-10-30T00:00:00Z",
       "updated_at": "2026-10-30T00:00:00Z"
     }
@@ -99,7 +99,7 @@
       "visual_description": "Seaweed-draped robes, damp pallid skin, and faintly glowing green eyes suggest an affinity with the deep. His tarot deck is water-stained and ink-blurred, and the images seem to shift when unobserved.",
       "managed_image_path": "mentors/thalos.jpg",
       "content_source": "celestial-neutral/src/data/mentors.py and assets/mentors/thalos.jpg; curated 2026-10-30",
-      "is_active": false,
+      "is_active": true,
       "created_at": "2026-10-30T00:00:00Z",
       "updated_at": "2026-10-30T00:00:00Z"
     }
@@ -120,7 +120,7 @@
       "visual_description": "A glowing visor, an iridescent cloak, and a wrist device projecting flickering holographic tarot cards. Her sanctuary glows with neon sigils and pulses with ambient data streams.",
       "managed_image_path": "mentors/vespera.jpg",
       "content_source": "celestial-neutral/src/data/mentors.py and assets/mentors/vespera.jpg; curated 2026-10-30",
-      "is_active": false,
+      "is_active": true,
       "created_at": "2026-10-30T00:00:00Z",
       "updated_at": "2026-10-30T00:00:00Z"
     }
@@ -141,7 +141,7 @@
       "visual_description": "Layers of mourning garb from many eras, a deck of bone and black linen inscribed with silver runes, and a reading room filled with faded funeral wreaths and the scent of myrrh.",
       "managed_image_path": "mentors/morrow.jpg",
       "content_source": "celestial-neutral/src/data/mentors.py and assets/mentors/morrow.jpg; curated 2026-10-30",
-      "is_active": false,
+      "is_active": true,
       "created_at": "2026-10-30T00:00:00Z",
       "updated_at": "2026-10-30T00:00:00Z"
     }

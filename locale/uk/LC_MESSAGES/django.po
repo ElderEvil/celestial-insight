@@ -487,3 +487,9 @@ msgstr "Яка межа чи цінність для вас тут найваж�
 
 msgid "Full question"
 msgstr "Повне запитання"
+
+msgid "All guides (%(total)s)"
+msgstr "Усі (%(total)s)"
+
+msgid "Show fewer"
+msgstr "Згорнути"

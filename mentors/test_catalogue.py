@@ -11,7 +11,7 @@ FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "mentor_data.json"
 MANAGED_IMAGE_ROOT = Path(__file__).resolve().parents[1] / "tarot" / "static"
 
 
-def test_launch_fixture_has_complete_bilingual_product_owned_content():
+def test_curated_fixture_has_complete_bilingual_product_owned_content():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 
     assert fixture
@@ -25,31 +25,21 @@ def test_launch_fixture_has_complete_bilingual_product_owned_content():
         assert fields["content_source"].startswith("celestial-neutral/")
         assert fields["avatar_url"] == ""
 
-    active_fixture_slugs = {
-        item["fields"]["slug"] for item in fixture if item["fields"]["is_active"]
-    }
-    assert active_fixture_slugs == {"neutral-reader", "milo-starwhisk", "lolly-kiddie"}
-    assert len([row for row in fixture if row["fields"]["is_active"]]) == 3  # noqa: PLR2004
-
 
 @pytest.mark.django_db
 def test_seed_demo_activation_matches_fixture():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
-    fixture_active_slugs = {
-        item["fields"]["slug"] for item in fixture if item["fields"]["is_active"]
-    }
+    fixture_active_slugs = {item["fields"]["slug"] for item in fixture if item["fields"]["is_active"]}
 
     call_command("seed_demo", verbosity=0)
 
-    seeded_active_slugs = set(
-        Mentor.objects.filter(is_active=True).values_list("slug", flat=True)
-    )
+    seeded_active_slugs = set(Mentor.objects.filter(is_active=True).values_list("slug", flat=True))
     assert seeded_active_slugs == fixture_active_slugs
 
 
 @pytest.mark.django_db
 def test_seed_demo_loads_curated_mentor_catalogue_idempotently():
-    expected_mentor_count = 3
+    expected_mentor_count = 7
     call_command("seed_demo", verbosity=0)
     first_count = Mentor.objects.filter(is_active=True).count()
     call_command("seed_demo", verbosity=0)

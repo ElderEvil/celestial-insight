@@ -1,8 +1,8 @@
 """Whole-catalogue integrity checks for the tarot content set.
 
 These tests are the single place that proves the invariants the harvest relies on:
-every mentor row is complete in both locales with a real local portrait, exactly the
-launch three are active, every spread has ordered unique roles, and every content
+every mentor row is complete in both locales with a real local portrait, all seven
+curated guides are active, every spread has ordered unique roles, and every content
 module only references things that exist.
 """
 
@@ -19,14 +19,22 @@ from tarot.models import Reading
 from tarot.spread_matrix import DEFAULT_SPREADS, TAROT_SPREADS
 from tarot.spread_purpose import SPREAD_PURPOSE
 from tarot.spreads import SPREADS
+from tarot.templatetags.deck import thumbnail
 from tarot.tones import TONE_MODIFIERS, TONE_PROMPTS, ToneModifier
 
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "mentors" / "fixtures" / "mentor_data.json"
 STATIC_ROOT = Path(__file__).resolve().parents[1] / "static"
 
-LAUNCH_MENTOR_SLUGS = {"neutral-reader", "milo-starwhisk", "lolly-kiddie"}
+CURATED_MENTOR_SLUGS = {
+    "neutral-reader",
+    "milo-starwhisk",
+    "lolly-kiddie",
+    "vespera-glint",
+    "sister-morrow",
+    "elaria-nightglass",
+    "brother-thalos",
+}
 EXPECTED_MENTOR_COUNT = 7
-EXPECTED_ACTIVE_MENTOR_COUNT = 3
 EXPECTED_SPREAD_COUNT = 10
 EXPECTED_ACTIVE_SPREAD_COUNT = 5
 EXPECTED_TONE_MODIFIER_COUNT = 20
@@ -93,10 +101,10 @@ def test_fixture_slugs_are_unique_and_non_empty(fixture_rows):
     assert len(slugs) == len(set(slugs))
 
 
-def test_exactly_the_launch_mentors_are_active_in_the_fixture(fixture_rows):
+def test_exactly_the_curated_mentors_are_active_in_the_fixture(fixture_rows):
     active = {row["fields"]["slug"] for row in fixture_rows if row["fields"]["is_active"]}
-    assert active == LAUNCH_MENTOR_SLUGS
-    assert len(active) == EXPECTED_ACTIVE_MENTOR_COUNT
+    assert active == CURATED_MENTOR_SLUGS
+    assert len(active) == EXPECTED_MENTOR_COUNT
 
 
 @pytest.mark.parametrize("field", REQUIRED_MENTOR_TEXT_FIELDS)
@@ -116,6 +124,7 @@ def test_every_managed_image_resolves_to_a_local_file(fixture_rows):
     for row in fixture_rows:
         image_path = row["fields"]["managed_image_path"]
         assert image_path.startswith("mentors/"), row["fields"]["slug"]
+        assert (STATIC_ROOT / thumbnail(image_path)).is_file(), image_path
         assert (STATIC_ROOT / image_path).is_file(), f"missing image for {row['fields']['slug']}: {image_path}"
 
 
@@ -134,13 +143,13 @@ def test_every_fixture_row_records_provenance(fixture_rows):
 
 
 @pytest.mark.django_db
-def test_seed_demo_activates_only_the_launch_mentors():
+def test_seed_demo_activates_only_the_curated_mentors():
     from django.core.management import call_command
 
     call_command("seed_demo", verbosity=0)
 
     assert Mentor.objects.count() == EXPECTED_MENTOR_COUNT
-    assert set(Mentor.objects.filter(is_active=True).values_list("slug", flat=True)) == LAUNCH_MENTOR_SLUGS
+    assert set(Mentor.objects.filter(is_active=True).values_list("slug", flat=True)) == CURATED_MENTOR_SLUGS
 
 
 def test_spread_catalogue_size_and_activation():

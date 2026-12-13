@@ -50,8 +50,18 @@
       <small id="suggestion" aria-live="polite"></small>
     </div>
     <fieldset>
-      <legend>{% translate "Choose your guide" %}</legend>
-      <div class="mentor-list">
+      <legend class="guide-heading">
+        <span class="row">
+          {% translate "Choose your guide" %}
+          {% if mentors|length > 3 %}
+            <button id="toggle-guides" class="link" type="button" aria-controls="guides" aria-expanded="false" hidden>
+              <span>{% blocktranslate with total=mentors|length %}All guides ({{ total }}){% endblocktranslate %}</span>
+              <span>{% translate "Show fewer" %}</span>
+            </button>
+          {% endif %}
+        </span>
+      </legend>
+      <div class="mentor-list" id="guides">
         {% for mentor in mentors %}
           <label class="mentor-card">
             <input type="radio" name="mentor" value="{{ mentor.pk }}"{% if form.mentor.value|stringformat:"s" == mentor.pk|stringformat:"s" %} checked{% elif not form.mentor.value and forloop.first %} checked{% endif %}>

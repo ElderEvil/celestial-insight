@@ -1,6 +1,6 @@
 {% load static deck %}
 {% if mentor.managed_image_path %}
-  <picture>
+  <picture class="portrait" data-portrait="{{ mentor.managed_image_path }}">
     {% with thumb=mentor.managed_image_path|thumbnail %}
       {% if thumb %}<source srcset="{% static thumb %}" type="image/webp">{% endif %}
     {% endwith %}

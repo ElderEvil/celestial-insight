@@ -4,6 +4,21 @@ function prepareForm() {
   const { question, reading_type: spread, theme, intent } = form.elements;
   const suggestions = JSON.parse(form.querySelector("#spread-suggestions").textContent);
   const hints = JSON.parse(form.querySelector("#spread-hints").textContent);
+  const toggle = form.querySelector("#toggle-guides");
+  if (toggle) {
+    const cards = [...form.querySelectorAll(".mentor-card")];
+    const showGuides = (expanded) => {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      // Keep the chosen reader in the compact row, including after form validation.
+      const selected = cards.findIndex((card) => card.querySelector("input").checked);
+      cards.forEach((card, index) => {
+        card.hidden = !expanded && index > 1 && index !== Math.max(2, selected);
+      });
+    };
+    toggle.hidden = false;
+    toggle.onclick = () => showGuides(toggle.getAttribute("aria-expanded") !== "true");
+    showGuides(false);
+  }
   const update = () => {
     const auto = spread.value === "suggest";
     const key = auto ? suggestions[intent.value + ":" + theme.value]?.[0] : spread.value;

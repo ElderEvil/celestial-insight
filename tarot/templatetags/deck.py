@@ -99,8 +99,16 @@ def meaning(item):
 
 
 @register.filter
-def thumbnail(path):
-    if path in ("mentors/neutral.jpg", "mentors/milo.jpg", "mentors/lollykiddie.jpg"):
+def thumbnail(path: str) -> str:
+    if path in (
+        "mentors/neutral.jpg",
+        "mentors/milo.jpg",
+        "mentors/lollykiddie.jpg",
+        "mentors/elaria.jpg",
+        "mentors/thalos.jpg",
+        "mentors/morrow.jpg",
+        "mentors/vespera.jpg",
+    ):
         return path.replace(".jpg", ".webp")
     return ""
 
