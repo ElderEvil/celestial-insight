@@ -1408,3 +1408,17 @@ footer p + p {
   flex: 1;
   border-top: 1px solid var(--line);
 }
+.credit-pack {
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.credit-pack p {
+  margin: 0.6rem 0;
+}
+.credit-pack form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}

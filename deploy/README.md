@@ -111,8 +111,33 @@ hash of the client address. A separate quota limits draws to 50 per address per 
 The admin Daily activity view counts page loads including bots, web draws, completed interpretations,
 failures and account registrations. Counts are events, not unique people.
 The internal credit ledger accepts idempotent signed adjustments from trusted code only.
-There is no public checkout or credit spending. Web accounts use username and password.
+Stripe sales default to off. Web accounts use username and password.
 Email recovery remains disabled.
+
+## Optional Stripe Checkout
+
+Checkout sells one configured pack of interpretation credits on My readings. The free
+allowance is always tried first. A signed-in user must confirm each additional use.
+The site cap still applies. A successful interpretation and its debit commit together.
+Guests and Telegram Mini App sessions have no checkout button.
+
+1. Use a dedicated Stripe sandbox and staff test account. Test credits are real entries
+   on that account, so keep it separate from customer accounts. Configure a snapshot
+   webhook at `https://arcana.evillab.tech/stripe/webhook/` for
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+2. In the existing `celestial-runtime` Secret set `STRIPE_MODE=test`, the server-side
+   `STRIPE_SECRET_KEY` and endpoint-specific `STRIPE_WEBHOOK_SECRET`. Set
+   `STRIPE_PACK_CREDITS` and `STRIPE_PACK_USD_CENTS` to positive integers for the
+   entire pack. Leave both zero until pricing is decided. No browser key is needed.
+3. Enable `STRIPE_CHECKOUT_ENABLED=true` and restart the web deployment to load the
+   environment. Test with a staff account. Verify the balance after payment, duplicate
+   event delivery, cancellation and an unsuccessful interpretation. The return URL
+   never grants credits. Reconcile the ledger using `stripe:<checkout-session-id>`.
+4. For live sales use live keys, a live webhook and `STRIPE_MODE=live` only after
+   confirming price, tax and refund handling. Refunds and disputes require manual
+   reconciliation. To stop new sales, disable checkout and restart. Keep the webhook,
+   mode and Django signing key available for outstanding sessions and retries.
+   Expire open sessions in Stripe before changing modes.
 
 ## Telegram
 

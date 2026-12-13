@@ -219,3 +219,43 @@ def test_stored_flags_guard_each_attempt_without_reclassifying(reading_with_draw
     assert retried.interpretation_status == Reading.InterpretationStatus.FAILED
     assert retried.guidance_flags == ["financial", "sensitive"]
     assert not retried.celestial_insight
+
+
+def test_credits_require_consent_and_completed_result(reading_with_draw, client, settings, django_user_model):
+    from tarot.services.limits import LimitReachedError
+    from users.services.credits import balance, post_credit
+
+    account = django_user_model.objects.create_user(username="credit-owner")
+    reading = reading_with_draw
+    reading.user = account
+    reading.save()
+    client.force_login(account)
+    post_credit(account.pk, "purchase", 1)
+    settings.ACCOUNT_AI_LIMIT = 0
+    assert b"use_credit" in client.post(f"/readings/{reading.pk}/interpret/").content
+    fake = FakeInterpreter(response_for(reading))
+    settings.SITE_AI_LIMIT = 0
+    with pytest.raises(LimitReachedError):
+        async_to_sync(generate_interpretation)(reading.pk, fake, use_credit=True)
+    settings.SITE_AI_LIMIT = 10
+    async_to_sync(generate_interpretation)(reading.pk, FakeInterpreter(error=RuntimeError("offline")), use_credit=True)
+    assert balance(account.pk) == 1
+    async_to_sync(retry_interpretation)(reading.pk, fake, use_credit=True)
+    async_to_sync(retry_interpretation)(reading.pk, fake, use_credit=True)
+    assert balance(account.pk) == 0
+    reading.refresh_from_db()
+    assert reading.interpretation_status == "completed"
+
+
+def test_free_allowance_wins_even_when_offering_credit(reading_with_draw, django_user_model):
+    from users.services.credits import balance, post_credit
+
+    account = django_user_model.objects.create_user(username="free-first")
+    reading = reading_with_draw
+    reading.user = account
+    reading.save()
+    post_credit(account.pk, "purchase", 1)
+    fake = FakeInterpreter(response_for(reading))
+    completed = async_to_sync(generate_interpretation)(reading.pk, fake, use_credit=True)
+    assert completed.interpretation_status == "completed"
+    assert balance(account.pk) == 1

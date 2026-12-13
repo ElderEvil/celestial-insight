@@ -249,3 +249,11 @@ if not DEBUG:
 ANONYMOUS_AI_LIMIT = int(os.getenv("ANONYMOUS_AI_LIMIT", "3"))
 ACCOUNT_AI_LIMIT = int(os.getenv("ACCOUNT_AI_LIMIT", "10"))
 SITE_AI_LIMIT = int(os.getenv("SITE_AI_LIMIT", "100"))
+
+# Sales can be paused independently of settlement and existing credit balances.
+STRIPE_CHECKOUT_ENABLED = os.getenv("STRIPE_CHECKOUT_ENABLED", "false").lower() == "true"
+STRIPE_MODE = os.getenv("STRIPE_MODE", "test")
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_PACK_CREDITS = int(os.getenv("STRIPE_PACK_CREDITS", "0"))
+STRIPE_PACK_USD_CENTS = int(os.getenv("STRIPE_PACK_USD_CENTS", "0"))
