@@ -101,3 +101,63 @@ def test_malformed_init_data_endpoint_is_unauthorized(client):
     )
 
     assert response.status_code == HTTPStatus.UNAUTHORIZED
+
+
+@pytest.mark.django_db
+@override_settings(TELEGRAM_CHANNEL_ENABLED=True, TELEGRAM_BOT_TOKEN=BOT_TOKEN)
+def test_telegram_launch_session(client, django_user_model):
+    assert client.get("/")["X-Frame-Options"] == "DENY"
+    assert "web.telegram.org" in client.get("/telegram/")["Content-Security-Policy"]
+    assert client.post("/telegram/", {"init_data": "invalid"}).status_code == HTTPStatus.UNAUTHORIZED
+    identity = {"id": TELEGRAM_USER_ID, "language_code": "uk"}
+    data = {"init_data": signed_init_data(auth_date=int(time.time()), user=identity)}
+    assert client.post("/telegram/?view=history", data).json()["url"] == "/readings/"
+    assert client.session["locale"] == "uk"
+    user = django_user_model.objects.get()
+    assert not user.has_usable_password()
+    assert client.get("/readings/").wsgi_request.user == user
+    assert client.post("/telegram/", data).json()["url"] == "/"
+    assert "web.telegram.org" in client.get("/")["Content-Security-Policy"]
+    assert client.get("/admin/login/")["X-Frame-Options"] == "DENY"
+    user.is_active = False
+    user.save()
+    assert client.post("/telegram/", data).status_code == HTTPStatus.UNAUTHORIZED
+
+
+@pytest.mark.django_db
+@override_settings(TELEGRAM_CHANNEL_ENABLED=True, TELEGRAM_BOT_TOKEN=BOT_TOKEN)
+def test_telegram_cannot_claim_matching_local_username(client, django_user_model):
+    django_user_model.objects.create_user(username=f"telegram_{TELEGRAM_USER_ID}")
+    data = {"init_data": signed_init_data(auth_date=int(time.time()))}
+    assert client.post("/telegram/", data).status_code == HTTPStatus.UNAUTHORIZED
+    assert "_auth_user_id" not in client.session
+
+
+@pytest.mark.django_db
+@override_settings(TELEGRAM_CHANNEL_ENABLED=True, TELEGRAM_WEBHOOK_SECRET=BOT_TOKEN)
+def test_telegram_webhook_private_commands(client):
+    from django.core.management import call_command
+
+    call_command("seed_demo", verbosity=0)
+    message = {"chat": {"type": "private", "id": TELEGRAM_USER_ID}, "text": "/start", "from": {"language_code": "uk"}}
+
+    def send(secret=BOT_TOKEN):
+        return client.post(
+            "/telegram/webhook/",
+            {"message": message},
+            content_type="application/json",
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
+        )
+
+    assert send("wrong").status_code == HTTPStatus.FORBIDDEN
+    reply = send().json()
+    assert reply["method"] == "sendMessage"
+    assert reply["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("/telegram/")
+    message["text"] = "/history"
+    assert send().json()["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?view=history")
+    message["text"] = "/daily"
+    daily = send().json()["text"]
+    assert "Ваша карта дня" in daily
+    assert daily == send().json()["text"]
+    message["chat"]["type"] = "group"
+    assert send().content == b""

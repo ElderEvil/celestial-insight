@@ -5,9 +5,12 @@ from django.urls import include, path
 
 from celestial_insight import health
 from celestial_insight.api import api
+from users import telegram
 from users import views as accounts
 
 urlpatterns = [
+    path("telegram/", telegram.launch, name="telegram-launch"),
+    path("telegram/webhook/", telegram.webhook, name="telegram-webhook"),
     path("account/sign-in/", accounts.account, name="sign-in"),
     path("account/register/", accounts.account, {"register": True}, name="register"),
     path("account/sign-out/", accounts.sign_out, name="sign-out"),

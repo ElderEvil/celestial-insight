@@ -79,7 +79,17 @@ The admin Daily activity view counts page loads including bots, web draws, compl
 failures and account registrations. Counts are events, not unique people.
 The internal credit ledger accepts idempotent signed adjustments from trusted code only.
 There is no public checkout or credit spending. Web accounts use username and password.
-Email recovery and the Telegram channel remain disabled.
+Email recovery remains disabled.
+
+## Telegram
+
+The Django deployment handles private commands for @evil_celestial_bot. Keep standalone polling off.
+Set TELEGRAM_CHANNEL_ENABLED=true, TELEGRAM_BOT_TOKEN and an independent TELEGRAM_WEBHOOK_SECRET
+in celestial-runtime. Register /telegram/webhook/ over HTTPS with that secret and message updates only.
+The menu Web App URL is /telegram/. Signed launches create separate Telegram accounts. The /history
+button opens /telegram/?view=history. The /daily card is stable per private chat and server date.
+After rotation, replace the secret values, refresh encrypted recovery, restart the deployment,
+and confirm the menu and webhook via the Bot API.
 
 ## Optional spread matching
 

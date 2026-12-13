@@ -502,3 +502,27 @@ msgstr "Надіслати моє запитання до TypeSafe Jev для в
 
 msgid "If Jev is unsure or unavailable, your theme and intent will guide the choice."
 msgstr "Якщо Jev не впевнений у виборі або недоступний, розклад визначать ваші тема й намір."
+
+msgid "The deck is unavailable. Please try again later."
+msgstr "Колода недоступна. Спробуйте пізніше."
+
+msgid "Your card today"
+msgstr "Ваша карта дня"
+
+msgid "Welcome to Celestial Insight. Open a reading, or use /daily for your card of the day."
+msgstr "Вітаємо в Celestial Insight. Відкрийте читання або введіть /daily, щоб отримати карту дня."
+
+msgid "Open your private reading history in the Mini App."
+msgstr "Відкрийте особисту історію читань у мініпрограмі."
+
+msgid "Signing in with Telegram…"
+msgstr "Вхід через Telegram…"
+
+msgid "Reopen the app from Telegram to sign in."
+msgstr "Для входу знову відкрийте мініпрограму з Telegram."
+
+msgid "Open Telegram"
+msgstr "Відкрити Telegram"
+
+msgid "Continue in browser"
+msgstr "Продовжити в браузері"
