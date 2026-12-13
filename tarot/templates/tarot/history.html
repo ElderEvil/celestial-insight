@@ -1,0 +1,59 @@
+{% extends "tarot/base.html" %}
+
+{% load i18n deck static %}
+
+{% block title %}
+  {% translate "My readings" %} · Celestial Insight
+{% endblock title %}
+{% block content %}
+  <section class="history">
+    <h1>{% translate "My readings" %}</h1>
+    {% if claimable %}
+      <form class="claim" method="post" action="{% url 'tarot:claim-readings' %}">
+        {% csrf_token %}
+        <button class="secondary">{% translate "Add this browser’s readings to my account" %}</button>
+      </form>
+    {% endif %}
+    {% for reading in page %}
+      <a class="panel entry"
+         href="{% url 'tarot:reading-detail' reading.id %}">
+        {% if reading.mentor.is_active %}
+          {% include "tarot/partials/portrait.html" with mentor=reading.mentor %}
+        {% endif %}
+        <div>
+          <small>{{ reading.date|date:"DATE_FORMAT" }} · {{ reading.get_reading_type_display }}</small>
+          <strong>{{ reading.question|truncatechars:140 }}</strong>
+          <span>
+            {% if reading.mentor.is_active %}{{ reading.mentor.localized_display_name|short_name }} ·{% endif %}
+            {% if reading.interpretation_status == 'completed' %}
+              {% translate "Interpreted" %}
+            {% else %}
+              {% translate "Cards saved" %}
+            {% endif %}
+          </span>
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty">
+        <img src="{% static 'tarot/oracle.svg' %}" alt="" width="240" height="180" />
+        <p>{% translate "Your saved readings will appear here." %}</p>
+        <a class="primary"
+           href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">{% translate "Begin your reading" %}</a>
+      </div>
+    {% endfor %}
+    <nav class="pages">
+      {% if page.has_previous %}
+        <a href="?page={{ page.previous_page_number }}&amp;locale={{ LANGUAGE_CODE }}">{% translate "Newer" %}</a>
+      {% endif %}
+      {% if page.has_next %}
+        <a href="?page={{ page.next_page_number }}&amp;locale={{ LANGUAGE_CODE }}">{% translate "Older" %}</a>
+      {% endif %}
+    </nav>
+    {% if not request.user.is_authenticated %}
+      <footer>
+        <p>{% translate "Guest readings stay accessible in this browser until your session expires." %}</p>
+        <a href="{% url 'register' %}?locale={{ LANGUAGE_CODE }}">{% translate "Create a free account" %}</a>
+      </footer>
+    {% endif %}
+  </section>
+{% endblock content %}

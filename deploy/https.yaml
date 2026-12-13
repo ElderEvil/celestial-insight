@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: celestial-insight-http
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: default-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: celestial-insight.evillab.tech
+      http: &routes
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: celestial-insight-service
+                port: {number: 80}
+    - host: celestial-reader.evillab.tech
+      http: *routes
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: celestial-insight-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: default-secure-headers@kubernetescrd
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [celestial-insight.evillab.tech]
+      secretName: celestial-insight-tls
+  rules:
+    - host: celestial-insight.evillab.tech
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: celestial-insight-service
+                port: {number: 80}

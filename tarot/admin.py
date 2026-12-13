@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 
 from mentors.models import Mentor
 
-from .models import Card, Reading, ReadingCard
+from .models import Card, JourneyDay, Reading, ReadingCard
 
 MAX_QUESTION_LENGTH = 25
 
@@ -169,3 +169,18 @@ class ReadingAdmin(admin.ModelAdmin):
         if obj.notes and "Theme:" in obj.notes:
             return format_html('<span style="color:orange;">Validated</span>')
         return format_html('<span style="color:red;">Invalid</span>')
+
+
+@admin.register(JourneyDay)
+class JourneyDayAdmin(admin.ModelAdmin):
+    list_display = ("day", "visits", "draws", "completed", "failures", "signups")
+    date_hierarchy = "day"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

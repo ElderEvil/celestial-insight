@@ -1,0 +1,93 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: celestial-web
+spec:
+  podSelector:
+    matchLabels: {app: celestial-web}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+      ports: [{port: 9090}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celestial-web
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: celestial-web}
+  template:
+    metadata:
+      labels: {app: celestial-web}
+    spec:
+      serviceAccountName: celestial
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: celestial-data}
+        - name: tmp
+          emptyDir: {sizeLimit: 32Mi}
+      initContainers:
+        - &runtime
+          name: migrate
+          image: 127.0.0.1:15230/celestial@IMAGE_DIGEST
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+          envFrom:
+            - secretRef: {name: celestial-runtime}
+          env:
+            - {name: DJANGO_DEBUG, value: "false"}
+            - {name: DJANGO_DB_PATH, value: /data/db.sqlite3}
+            - {name: DJANGO_ALLOWED_HOSTS, value: celestial-insight.evillab.tech}
+            - {name: CSRF_TRUSTED_ORIGINS, value: "https://celestial-insight.evillab.tech"}
+            - {name: CORS_ALLOWED_ORIGINS, value: "https://celestial-insight.evillab.tech"}
+            - {name: FORWARDED_ALLOW_IPS, value: "10.42.0.0/24"}
+            - {name: TAROT_JOURNEY_ENABLED, value: "true"}
+          resources:
+            requests: {cpu: 25m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          command: [sh, -ec, "test -s /data/db.sqlite3 && python manage.py check --deploy --fail-level WARNING && python manage.py migrate --noinput --skip-checks"]
+      containers:
+        - <<: *runtime
+          name: web
+          command: ["uvicorn", "celestial_insight.asgi:application", "--host", "0.0.0.0", "--port", "9090", "--no-access-log"]
+          ports: [{containerPort: 9090}]
+          startupProbe:
+            httpGet: &health
+              path: /health/
+              port: 9090
+              httpHeaders: [{name: Host, value: celestial-insight.evillab.tech}]
+            initialDelaySeconds: 6
+            timeoutSeconds: 4
+            periodSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: *health
+            timeoutSeconds: 4
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              <<: *health
+              path: /ready/
+            timeoutSeconds: 4
+            periodSeconds: 5

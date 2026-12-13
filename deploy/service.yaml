@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: celestial-insight-service
+spec:
+  selector: {app: celestial-web}
+  ports:
+    - port: 80
+      targetPort: 9090

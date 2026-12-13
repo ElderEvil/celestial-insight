@@ -30,7 +30,7 @@ def production_configuration_errors(config: ProductionConfiguration) -> list[str
     ):
         errors.append("MEDIA_ROOT and MEDIA_URL must identify local managed media")
     if config.journey_enabled and not config.openai_api_key:
-        errors.append("OPENAI_API_KEY is required when TAROT_JOURNEY_ENABLED is true")
+        errors.append("OPENAI_API_KEY or TAROT_OPENROUTER_API_KEY is required when TAROT_JOURNEY_ENABLED is true")
     if config.telegram_enabled and not config.telegram_bot_token:
         errors.append("TELEGRAM_BOT_TOKEN is required when TELEGRAM_CHANNEL_ENABLED is true")
     return errors

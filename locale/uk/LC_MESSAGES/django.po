@@ -109,9 +109,552 @@ msgid "Your cards are saved. Interpretation is pending."
 msgstr "Ваші карти збережено. Тлумачення очікує на виконання."
 
 #: tarot/templates/tarot/partials/reading.html
-msgid "Generate interpretation"
-msgstr "Створити тлумачення"
+msgid "Ask my guide"
+msgstr "Запитати наставника"
 
 #: tarot/templates/tarot/partials/reading.html
 msgid "This reading belongs to this browser session. You can attach it after signing in later."
 msgstr "Це читання належить цій сесії браузера. Пізніше ви зможете прив’язати його після входу."
+
+msgid "My readings"
+msgstr "Мої читання"
+
+msgid "Add this browser’s readings to my account"
+msgstr "Додати читання з цього браузера до мого облікового запису"
+
+msgid "Your saved readings will appear here."
+msgstr "Тут з’являться ваші збережені читання."
+
+msgid "Newer"
+msgstr "Новіші"
+
+msgid "Older"
+msgstr "Старіші"
+
+msgid "Daily allowance reached. Your draw is saved. Try again tomorrow."
+msgstr "Денний ліміт вичерпано. Розклад збережено. Спробуйте завтра."
+
+msgid "Try a sample question"
+msgstr "Запропонувати запитання"
+
+msgid "What might help me make space for a change?"
+msgstr "Що може допомогти мені звільнити місце для змін?"
+
+msgid "What strength can I bring to my next conversation?"
+msgstr "На яку свою сильну сторону я можу спиратися в наступній розмові?"
+
+msgid "Where could I start if I feel stuck at work?"
+msgstr "З чого почати, якщо здається, що на роботі я в глухому куті?"
+
+msgid "Personalize your reading"
+msgstr "Налаштувати читання"
+
+msgid "Intent"
+msgstr "Намір"
+
+msgid "Self-reflection"
+msgstr "Самопізнання"
+
+msgid "Guidance"
+msgstr "Порада"
+
+msgid "Things to watch for"
+msgstr "На що звернути увагу"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "General"
+msgstr "Загальна"
+
+msgid "Relationships"
+msgstr "Стосунки"
+
+msgid "Career"
+msgstr "Кар’єра"
+
+msgid "Personal growth"
+msgstr "Особистісне зростання"
+
+msgid "Decisions"
+msgstr "Рішення"
+
+msgid "Communication"
+msgstr "Спілкування"
+
+msgid "Tone"
+msgstr "Тон"
+
+msgid "Warm"
+msgstr "Теплий"
+
+msgid "Serious"
+msgstr "Серйозний"
+
+msgid "Playful"
+msgstr "Грайливий"
+
+msgid "Recommend a spread"
+msgstr "Порадити розклад"
+
+msgid "Upright"
+msgstr "Пряма"
+
+msgid "Reversed"
+msgstr "Перевернута"
+
+msgid "Focus"
+msgstr "У центрі уваги"
+
+msgid "Past"
+msgstr "Минуле"
+
+msgid "Present"
+msgstr "Теперішнє"
+
+msgid "Future"
+msgstr "Майбутнє"
+
+msgid "Challenge"
+msgstr "Виклик"
+
+msgid "Foundation"
+msgstr "Підґрунтя"
+
+msgid "Possibility"
+msgstr "Можливість"
+
+msgid "Near Future"
+msgstr "Найближче майбутнє"
+
+msgid "Self"
+msgstr "Ви"
+
+msgid "Environment"
+msgstr "Оточення"
+
+msgid "Hopes and Fears"
+msgstr "Надії та страхи"
+
+msgid "Outcome"
+msgstr "Результат"
+
+msgid "Current Path"
+msgstr "Поточний шлях"
+
+msgid "Strength"
+msgstr "Сила"
+
+msgid "Next Step"
+msgstr "Наступний крок"
+
+msgid "Growth"
+msgstr "Зростання"
+
+msgid "You"
+msgstr "Ви"
+
+msgid "Connection"
+msgstr "Зв’язок"
+
+msgid "Path One"
+msgstr "Перший шлях"
+
+msgid "Path Two"
+msgstr "Другий шлях"
+
+msgid "Pending"
+msgstr "В очікуванні"
+
+msgid "Completed"
+msgstr "Завершено"
+
+msgid "Failed"
+msgstr "Не вдалося завершити"
+
+msgid "Daily draw limit reached. Please try again tomorrow."
+msgstr "Денний ліміт розкладів вичерпано. Спробуйте завтра."
+
+msgid "Please enter a question."
+msgstr "Будь ласка, введіть запитання."
+
+msgid "Choose another username."
+msgstr "Оберіть інше ім’я користувача."
+
+msgid "Too many attempts. Try again tomorrow."
+msgstr "Забагато спроб. Спробуйте завтра."
+
+msgid "Account"
+msgstr "Обліковий запис"
+
+msgid "Create a free account"
+msgstr "Створити безкоштовний обліковий запис"
+
+msgid "Keep your username and password safe. Email recovery is unavailable."
+msgstr "Збережіть ім’я користувача й пароль у надійному місці. Відновлення електронною поштою недоступне."
+
+msgid "Sign in"
+msgstr "Увійти"
+
+msgid "Sign out"
+msgstr "Вийти"
+
+msgid "Create account"
+msgstr "Створити обліковий запис"
+
+msgid "How it works"
+msgstr "Як це працює"
+
+msgid "Choose a guide, ask an open question and select a spread. Open any card to explore its meaning."
+msgstr "Оберіть наставника, поставте відкрите запитання та оберіть розклад. Натисніть на карту, щоб дізнатися її значення."
+
+msgid "Drawing saves your question and sends it with your cards to OpenAI for interpretation. Leave out sensitive details."
+msgstr "Коли ви витягнете карти, запитання буде збережено й надіслано разом із картами до OpenAI для тлумачення. Не вказуйте конфіденційних даних."
+
+msgid "Guests share %(daily_limit)s AI attempts per network each day. A free account gets %(account_limit)s."
+msgstr "Денний ліміт спроб тлумачення для гостей однієї мережі — %(daily_limit)s. Для безкоштовного облікового запису — %(account_limit)s."
+
+msgid "Your account gets %(account_limit)s AI attempts each day."
+msgstr "Денний ліміт спроб тлумачення для вашого облікового запису — %(account_limit)s."
+
+msgid "Guest readings stay accessible in this browser until your session expires."
+msgstr "Гостьові читання доступні в цьому браузері до завершення сесії."
+
+msgid "Daily activity"
+msgstr "Активність за день"
+
+msgid "Main navigation"
+msgstr "Головна навігація"
+
+msgid "Connection interrupted. Check My readings before trying again."
+msgstr "З’єднання перервано. Перш ніж повторити спробу, перегляньте «Мої читання»."
+
+msgid "Begin your reading"
+msgstr "Почніть читання"
+
+msgid "Ask a question, choose a spread and see what the cards suggest."
+msgstr "Поставте запитання, оберіть розклад і дізнайтеся, що підкажуть карти."
+
+msgid "Every draw includes card meanings. Add a guide’s interpretation if you’d like a personal reflection."
+msgstr "Кожен розклад містить значення карт. За бажанням додайте особисте тлумачення від наставника."
+
+msgid "Inspire me"
+msgstr "Приклад"
+
+msgid "Card meanings only"
+msgstr "Лише значення карт"
+
+msgid "Drawing cards…"
+msgstr "Витягуємо карти…"
+
+msgid "What is on your mind?"
+msgstr "Що вас хвилює?"
+
+msgid "1 card · Focus on one idea or a single next step."
+msgstr "1 карта · Зосередьтеся на одній ідеї або наступному кроці."
+
+msgid "3 cards · See how a situation is unfolding."
+msgstr "3 карти · Як розвивається ситуація."
+
+msgid "10 cards · Look at a situation from several angles."
+msgstr "10 карт · Розгляньте ситуацію з різних боків."
+
+msgid "5 cards · Explore strengths, challenges and next steps at work."
+msgstr "5 карт · Сильні сторони, виклики та наступні кроки в роботі."
+
+msgid "5 cards · Consider your connection and two possible paths."
+msgstr "5 карт · Розгляньте ваш зв’язок і два можливі шляхи."
+
+msgid "Saved to My readings"
+msgstr "Збережено в «Мої читання»"
+
+msgid "Interpretation"
+msgstr "Тлумачення"
+
+msgid "Your cards are ready"
+msgstr "Ваші карти готові"
+
+msgid "The AI service has reached a limit. Explore the card meanings below and try again later."
+msgstr "Сервіс ШІ досяг ліміту. Перегляньте значення карт нижче й повторіть спробу пізніше."
+
+msgid "The AI interpretation is unavailable. You can still explore each card below."
+msgstr "Тлумачення від ШІ недоступне. Ви можете переглянути значення кожної карти нижче."
+
+msgid "Interpreting…"
+msgstr "Тлумачимо…"
+
+msgid "No retries remain for this draw."
+msgstr "Спроби для цього розкладу вичерпано."
+
+msgid "Your interpretation is in progress. Refresh in a moment to see it."
+msgstr "Тлумачення готується. Оновіть сторінку за мить."
+
+msgid "Check progress"
+msgstr "Перевірити стан"
+
+msgid "Card meaning"
+msgstr "Значення карти"
+
+msgid "Interpreted"
+msgstr "З тлумаченням"
+
+msgid "Cards saved"
+msgstr "Карти збережено"
+
+msgid "Three-Card Spread"
+msgstr "Три карти"
+
+msgid "Career Path Spread"
+msgstr "Кар’єрний шлях"
+
+msgid "Love Spread"
+msgstr "Розклад на стосунки"
+
+msgid "Celtic Cross Spread"
+msgstr "Кельтський хрест"
+
+msgid "What stands out when you look at your question through this card?"
+msgstr "Що впадає в око, коли ви дивитеся на своє запитання крізь цю карту?"
+
+msgid "What past experience might still be shaping your choices?"
+msgstr "Який досвід із минулого досі впливає на ваш вибір?"
+
+msgid "Where do you recognize this pattern in your life right now?"
+msgstr "Де у своєму житті ви зараз помічаєте цю закономірність?"
+
+msgid "What small step could change where things are heading?"
+msgstr "Який невеликий крок може змінити напрям подій?"
+
+msgid "What feels hardest to face about this situation?"
+msgstr "Що в цій ситуації вам найважче прийняти?"
+
+msgid "Which belief are you taking for granted?"
+msgstr "Яке переконання ви сприймаєте як належне?"
+
+msgid "What would you like to make room for?"
+msgstr "Для чого вам хотілося б звільнити місце?"
+
+msgid "What could you try in the next few days?"
+msgstr "Що можна спробувати в найближчі дні?"
+
+msgid "What part of this situation can you influence?"
+msgstr "На яку частину цієї ситуації ви можете вплинути?"
+
+msgid "Who or what around you could offer support?"
+msgstr "Хто або що поруч може вас підтримати?"
+
+msgid "What hope might be hiding behind a worry?"
+msgstr "Яке сподівання може ховатися за тривогою?"
+
+msgid "What would a good outcome look like to you?"
+msgstr "Яким ви бачите добрий для себе результат?"
+
+msgid "What part of your work still feels meaningful?"
+msgstr "Що у вашій роботі досі має для вас сенс?"
+
+msgid "When have you used this strength before?"
+msgstr "Коли ви вже спиралися на цю сильну сторону?"
+
+msgid "What is one action you could take this week?"
+msgstr "Яку одну дію ви можете зробити цього тижня?"
+
+msgid "Which skill would you like to develop next?"
+msgstr "Яку навичку вам хотілося б розвинути далі?"
+
+msgid "What do you need from this connection?"
+msgstr "Чого ви потребуєте від цих стосунків?"
+
+msgid "What have you observed directly between you?"
+msgstr "Що ви безпосередньо помічали у вашій взаємодії?"
+
+msgid "What might you gain by choosing the first path?"
+msgstr "Що ви можете отримати, обравши перший шлях?"
+
+msgid "What would feel different about the second path?"
+msgstr "Які відчуття змінилися б на другому шляху?"
+
+msgid "Which boundary or value matters most to you here?"
+msgstr "Яка межа чи цінність для вас тут найважливіша?"
+
+msgid "Full question"
+msgstr "Повне запитання"
+
+msgid "All guides (%(total)s)"
+msgstr "Усі (%(total)s)"
+
+msgid "Show fewer"
+msgstr "Згорнути"
+
+msgid "OpenAI via OpenRouter"
+msgstr "OpenAI через OpenRouter"
+
+msgid "Send my question to TypeSafe Jev to choose a spread and flag sensitive topics for a gentler, safer reading."
+msgstr "Надіслати моє запитання до TypeSafe Jev, щоб обрати розклад і виявити чутливі теми для делікатнішого й безпечнішого тлумачення."
+
+msgid "We save safety flags with your reading. If Jev is unsure or unavailable, we use your theme and intent."
+msgstr "Позначки про чутливі теми зберігаємо разом із читанням. Якщо Jev не впевнений у виборі або недоступний, спираємося на ваші тему й намір."
+
+msgid "The deck is unavailable. Please try again later."
+msgstr "Колода недоступна. Спробуйте пізніше."
+
+msgid "Your card today"
+msgstr "Ваша карта дня"
+
+msgid "Welcome to Celestial Insight. Open a reading, or use /daily for your card of the day."
+msgstr "Вітаємо в Celestial Insight. Відкрийте читання або введіть /daily, щоб отримати карту дня."
+
+msgid "Open your private reading history in the Mini App."
+msgstr "Відкрийте особисту історію читань у мініпрограмі."
+
+msgid "Signing in with Telegram…"
+msgstr "Вхід через Telegram…"
+
+msgid "Reopen the app from Telegram to sign in."
+msgstr "Для входу знову відкрийте мініпрограму з Telegram."
+
+msgid "Open Telegram"
+msgstr "Відкрити Telegram"
+
+msgid "Continue in browser"
+msgstr "Продовжити в браузері"
+
+msgid "Enter this code on the Celestial Insight website within 5 minutes. Never share it."
+msgstr "Введіть цей код на сайті Celestial Insight протягом 5 хвилин. Нікому його не повідомляйте."
+
+msgid "Invalid or expired code. Request a new one with /login."
+msgstr "Код неправильний або термін його дії минув. Отримайте новий за допомогою /login."
+
+msgid "Google sign-in was interrupted. Try again or use another method."
+msgstr "Вхід через Google перервано. Спробуйте ще раз або виберіть інший спосіб."
+
+msgid "Continue with Google"
+msgstr "Продовжити з Google"
+
+msgid "Continue with Telegram"
+msgstr "Продовжити з Telegram"
+
+msgid "Open @evil_celestial_bot, tap Start or send /login, then paste your code here. It expires in 5 minutes."
+msgstr "Відкрийте @evil_celestial_bot, натисніть «Старт» або надішліть /login і вставте код сюди. Він діє 5 хвилин."
+
+msgid "Get a Telegram code"
+msgstr "Отримати код у Telegram"
+
+msgid "One-time code"
+msgstr "Одноразовий код"
+
+msgid "or use a password"
+msgstr "або за допомогою пароля"
+
+msgid "Copy code"
+msgstr "Копіювати код"
+
+msgid "Sound effects"
+msgstr "Звукові ефекти"
+
+msgid "Turn sound on"
+msgstr "Увімкнути звук"
+
+msgid "Mute sound"
+msgstr "Вимкнути звук"
+
+msgid "What catches your eye first? Let’s explore how it connects to your question."
+msgstr "Що насамперед привертає вашу увагу? Розгляньмо, як це пов’язано з вашим запитанням."
+
+msgid "Take a breath. We can sit with the cards for a moment and see what feels familiar."
+msgstr "Зробіть вдих. Побудьмо трохи з картами й погляньмо, що в них здається знайомим."
+
+msgid "Look for a pattern in the symbols. I can help you trace it back to your question."
+msgstr "Спробуйте помітити закономірність у символах. Я допоможу простежити її зв’язок із вашим запитанням."
+
+msgid "What memory stirs as you look at the cards? We can linger there together."
+msgstr "Який спогад оживає, коли ви дивитеся на карти? Можемо на мить зупинитися на ньому разом."
+
+msgid "A familiar symbol can look different in a new light. Shall we look again together?"
+msgstr "У новому світлі знайомий символ може змінитися. Поглянемо на нього ще раз разом?"
+
+msgid "Let the waters settle. What do you see beneath the surface of your question?"
+msgstr "Дайте воді заспокоїтися. Що ви бачите в глибині свого запитання?"
+
+msgid "AI & privacy"
+msgstr "ШІ та приватність"
+
+msgid "For a personal reading, we share your question and drawn cards with %(provider)s. The interpretation is AI-generated."
+msgstr "Для особистого читання ми передаємо ваше запитання та витягнуті карти до %(provider)s. Тлумачення створює ШІ."
+
+msgid "Your question and cards will be saved."
+msgstr "Ваше запитання й карти буде збережено."
+
+msgid "About %(name)s"
+msgstr "Про наставника · %(name)s"
+
+msgid "I’ll lay out a few perspectives. You decide which one fits."
+msgstr "Я покажу кілька поглядів на ситуацію. Виберіть той, що вам ближчий."
+
+msgid "What would you like to see more clearly?"
+msgstr "Що вам хочеться зрозуміти краще?"
+
+msgid "A closer look"
+msgstr "Погляд зблизька"
+
+msgid "I’m weighing the symbols against your question…"
+msgstr "Зіставляю символи з вашим запитанням…"
+
+msgid "Pull up a chair. The kettle’s on, and we’ve got time."
+msgstr "Сідайте ближче. Чайник уже на вогні, а ми нікуди не поспішаємо."
+
+msgid "What’s been on your heart lately?"
+msgstr "Що у вас останнім часом на серці?"
+
+msgid "A thought over tea"
+msgstr "За чашкою чаю"
+
+msgid "Let me sit with your cards for a moment…"
+msgstr "Дайте мені хвильку побути з вашими картами…"
+
+msgid "I look for the pattern behind a choice. Let’s see what repeats."
+msgstr "Шукаю закономірності у ваших рішеннях. Подивімося, що повторюється."
+
+msgid "Which pattern are you trying to understand?"
+msgstr "Яку закономірність ви хочете зрозуміти?"
+
+msgid "The signal in the noise"
+msgstr "Сигнал серед шуму"
+
+msgid "I’m checking for patterns in the spread…"
+msgstr "Шукаю закономірності в розкладі…"
+
+msgid "We can take our time with the memories these cards bring up."
+msgstr "Ми можемо неквапно розглянути спогади, які пробудять ці карти."
+
+msgid "What are you holding on to?"
+msgstr "Що ви досі бережете в собі?"
+
+msgid "By candlelight"
+msgstr "При світлі свічки"
+
+msgid "I’m tracing the thread of memory in your cards…"
+msgstr "Шукаю нитку спогадів у ваших картах…"
+
+msgid "A question can have many faces. Shall we turn it toward the light?"
+msgstr "У запитання буває багато граней. Повернемо його до світла?"
+
+msgid "Which moment keeps coming back to you?"
+msgstr "До якої миті ви подумки повертаєтесь?"
+
+msgid "Through the looking glass"
+msgstr "У задзеркаллі"
+
+msgid "I’m looking at your question from another angle…"
+msgstr "Дивлюся на ваше запитання під іншим кутом…"
+
+msgid "Even a quiet sea has currents. Let’s listen for what moves beneath."
+msgstr "Навіть у тихому морі є течії. Прислухаймося до того, що рухається в глибині."
+
+msgid "What still stirs beneath the surface?"
+msgstr "Що досі хвилює вас у глибині душі?"
+
+msgid "Beneath the tide"
+msgstr "Під хвилями"
+
+msgid "I’m listening for the current beneath your question…"
+msgstr "Прислухаюся до течії, що плине під вашим запитанням…"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Celestial loopback image registry
+[Service]
+ExecStart=%h/.local/share/celestial-ops/registry serve %h/.local/share/celestial-ops/registry.yml
+Restart=on-failure
+NoNewPrivileges=true
+UMask=0077
+[Install]
+WantedBy=default.target

@@ -1,6 +1,7 @@
 import logging
 
 from ninja import Query
+from ninja.utils import check_csrf
 from ninja_extra import NinjaExtraAPI, api_controller, http_get, http_post, permissions
 from ninja_extra.permissions import AllowAny, IsAuthenticated
 from ninja_jwt.authentication import AsyncJWTAuth
@@ -32,7 +33,7 @@ class IsAuthenticatedOrReadOnlyOrInvalidSpread(permissions.IsAuthenticatedOrRead
 
     def has_permission(self, request, controller):
         if super().has_permission(request, controller):
-            return True
+            return request.method != "POST" or check_csrf(request) is None
         reading_type = request.GET.get("reading_type") or request.POST.get("reading_type")
         if not reading_type:
             return False
@@ -61,11 +62,11 @@ class AsyncTarotController:
     ):
         return await create_reading(request.user, question, mentor_id, reading_type)
 
-    @http_get("/readings/my", response=list[ReadingSchemaShort])
+    @http_get("/readings/my", response=list[ReadingSchemaShort], permissions=[IsAuthenticated])
     async def list_tarot_readings(self, request, filters: ReadingFilterSchema = Query(...)):
         return await list_readings(request.user, filters)
 
-    @http_get("/readings/{reading_id}", response=ReadingSchema)
+    @http_get("/readings/{reading_id}", response=ReadingSchema, permissions=[IsAuthenticated])
     async def get_tarot_reading(self, request, reading_id: int):
         return await get_reading(request.user, reading_id)
 

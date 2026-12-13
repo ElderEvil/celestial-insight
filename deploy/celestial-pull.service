@@ -1,0 +1,7 @@
+[Unit]
+Description=Fetch encrypted Celestial snapshots and verify latest restore
+[Service]
+Type=oneshot
+ExecStart=%h/.config/celestial-backups/pull-backups.sh
+Restart=on-failure
+RestartSec=1h

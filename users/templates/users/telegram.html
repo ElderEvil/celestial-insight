@@ -1,0 +1,30 @@
+{% load static i18n %}
+
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Celestial Insight</title>
+    <link rel="stylesheet" href="{% static 'tarot/journey.css' %}?v=13" />
+    <script defer src="https://telegram.org/js/telegram-web-app.js?65"></script>
+    <script defer src="{% static 'tarot/telegram.js' %}"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="empty">
+        <img src="{% static 'tarot/oracle.svg' %}" alt="" width="240" height="180" />
+        <h1>Celestial Insight</h1>
+        <form method="post">
+          {% csrf_token %}
+        </form>
+        <p role="status">{% translate "Signing in with Telegram…" %}</p>
+        <div hidden id="retry">
+          <p>{% translate "Reopen the app from Telegram to sign in." %}</p>
+          <a class="primary" href="https://t.me/evil_celestial_bot?start=read">{% translate "Open Telegram" %}</a>
+          <a class="secondary" href="{% url 'tarot:journey' %}">{% translate "Continue in browser" %}</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

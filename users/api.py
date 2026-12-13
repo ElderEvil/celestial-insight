@@ -1,7 +1,5 @@
-from allauth.socialaccount.models import SocialAccount
 from asgiref.sync import sync_to_async
 from django.conf import settings
-from django.contrib.auth.models import User
 from django.http import HttpResponse
 from ninja.errors import HttpError
 from ninja_extra import api_controller, http_get, http_post
@@ -9,7 +7,7 @@ from ninja_jwt.authentication import AsyncJWTAuth
 from ninja_jwt.tokens import RefreshToken
 
 from .schemas import TelegramAuthSchema, TokenResponseSchema, UserSchema
-from .services.telegram_auth import TelegramAuthenticationError, verify_telegram_init_data
+from .services.telegram_auth import TelegramAuthenticationError, telegram_account, verify_telegram_init_data
 
 
 @api_controller("/users", tags=["Users"])
@@ -50,40 +48,9 @@ class UsersTGController:
                 settings.TELEGRAM_BOT_TOKEN,
                 settings.TELEGRAM_INIT_DATA_MAX_AGE_SECONDS,
             )
+            user = await sync_to_async(telegram_account)(telegram_user)
         except TelegramAuthenticationError as error:
             raise HttpError(401, str(error)) from error
-
-        telegram_id = str(telegram_user["id"])
-
-        # Check if user already exists in SocialAccount
-        social_account = await sync_to_async(
-            lambda: SocialAccount.objects.filter(provider="telegram", uid=telegram_id).first()
-        )()
-        if social_account:
-            user = await sync_to_async(lambda: social_account.user)()
-        else:
-            user, created = await sync_to_async(
-                lambda: User.objects.get_or_create(
-                    username=f"telegram_{telegram_id}",
-                    defaults={
-                        "first_name": str(telegram_user.get("first_name", ""))[:150],
-                        "last_name": str(telegram_user.get("last_name", ""))[:150],
-                    },
-                )
-            )()
-
-            if created:
-                user.set_unusable_password()
-                await sync_to_async(user.save)()
-
-            await sync_to_async(
-                lambda: SocialAccount.objects.create(
-                    provider="telegram",
-                    uid=telegram_id,
-                    user=user,
-                    extra_data=telegram_user,
-                )
-            )()
 
         # Generate JWT Token
         token = RefreshToken.for_user(user)
@@ -103,7 +70,7 @@ class UsersTGController:
         if not user.is_authenticated:
             return HttpResponse("Unauthorized", status=401)
 
-        profile = getattr(user, "profile", None)
+        profile = await sync_to_async(getattr)(user, "profile", None)
 
         return {
             "username": user.username,

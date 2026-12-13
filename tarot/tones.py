@@ -5,9 +5,6 @@ This module was harvested from ``celestial-neutral/src/data/enums.py``
 ``celestial-neutral/src/data/tone_modifiers.py`` (``TONE_MODIFIERS``), but the
 member values were converted to lowercase snake_case so they match the
 ``ValidIntentOptions`` / ``ToneOptions`` values in :mod:`tarot.intents`.
-
-This is inert content only: nothing here is wired into an agent, prompt, view,
-form, or service yet.
 """
 
 from enum import StrEnum

@@ -35,9 +35,7 @@ SECRET_KEY = PRODUCTION_SECRET_KEY or token_urlsafe(50)
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(",")
 
-CORS_ALLOWED_ORIGINS = os.getenv(
-    "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
-).split(",")
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 
 CSRF_TRUSTED_ORIGINS = os.getenv(
     "CSRF_TRUSTED_ORIGINS",
@@ -82,6 +80,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "users.telegram.MiniAppMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -127,6 +126,7 @@ WSGI_APPLICATION = "celestial_insight.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 10},
         "NAME": os.getenv("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3"),
     },
 }
@@ -158,6 +158,7 @@ SOCIALACCOUNT_PROVIDERS = {
         },
     },
     "google": {
+        "OAUTH_PKCE_ENABLED": True,
         "APP": {
             "client_id": os.getenv("GOOGLE_CLIENT_ID"),
             "secret": os.getenv("GOOGLE_CLIENT_SECRET"),
@@ -166,11 +167,12 @@ SOCIALACCOUNT_PROVIDERS = {
     },
 }
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.dummy.EmailBackend"
+)
 
-ACCOUNT_AUTHENTICATION_METHOD = "email"
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
@@ -201,9 +203,9 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-X_FRAME_OPTIONS = "SAMEORIGIN"
-SILENCED_SYSTEM_CHECKS = ["security.W019"]
+X_FRAME_OPTIONS = "DENY"
 SECURE_SSL_REDIRECT = not DEBUG
+SECURE_REDIRECT_EXEMPT = [r"^health/$", r"^ready/$"]
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_HSTS_SECONDS = 31_536_000 if not DEBUG else 0
@@ -216,9 +218,12 @@ AUTH_USER_MODEL = "auth.User"
 
 HEADLESS_ONLY = True
 
+TAROT_JEV_API_KEY = os.getenv("TAROT_JEV_API_KEY", "")
+TAROT_OPENROUTER_API_KEY = os.getenv("TAROT_OPENROUTER_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 TAROT_JOURNEY_ENABLED = os.getenv("TAROT_JOURNEY_ENABLED", str(DEBUG)).lower() == "true"
 TELEGRAM_CHANNEL_ENABLED = os.getenv("TELEGRAM_CHANNEL_ENABLED", "false").lower() == "true"
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_INIT_DATA_MAX_AGE_SECONDS = int(os.getenv("TELEGRAM_INIT_DATA_MAX_AGE_SECONDS", "300"))
 
@@ -231,7 +236,7 @@ if not DEBUG:
             media_root=Path(MEDIA_ROOT),
             media_url=MEDIA_URL,
             journey_enabled=TAROT_JOURNEY_ENABLED,
-            openai_api_key=OPENAI_API_KEY,
+            openai_api_key=TAROT_OPENROUTER_API_KEY or OPENAI_API_KEY,
             telegram_enabled=TELEGRAM_CHANNEL_ENABLED,
             telegram_bot_token=TELEGRAM_BOT_TOKEN,
         )
@@ -239,3 +244,7 @@ if not DEBUG:
     if production_errors:
         message = "Unsafe production configuration: " + "; ".join(production_errors)
         raise RuntimeError(message)
+
+ANONYMOUS_AI_LIMIT = int(os.getenv("ANONYMOUS_AI_LIMIT", "3"))
+ACCOUNT_AI_LIMIT = int(os.getenv("ACCOUNT_AI_LIMIT", "10"))
+SITE_AI_LIMIT = int(os.getenv("SITE_AI_LIMIT", "100"))

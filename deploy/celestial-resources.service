@@ -1,0 +1,7 @@
+[Unit]
+Description=Check Celestial pod resource usage and disk space
+
+[Service]
+Type=oneshot
+TimeoutStartSec=45s
+ExecStart=/bin/bash %h/.local/share/celestial-ops/resource-check.sh

@@ -196,3 +196,26 @@ def test_prompt_stays_bounded_for_a_full_celtic_cross():
 
     assert len(prompt) < PROMPT_SIZE_LIMIT
     assert prompt.count("reading_card_id=") == CELTIC_CROSS_CARD_COUNT
+
+
+@pytest.mark.django_db
+def test_stored_flags_guard_each_attempt_without_reclassifying(reading_with_draw):
+    reading = reading_with_draw
+    reading.guidance_flags = ["financial", "sensitive"]
+    reading.save(update_fields=["guidance_flags"])
+    cards = list(reading.cards.select_related("card"))
+    prompt = build_interpretation_prompt(Reading.objects.get(pk=reading.pk), cards)
+    assert "High-stakes context detected (financial)" in prompt
+    assert "gentle" in prompt
+
+    response = response_for(reading)
+    response.positions[0].interpretation = "You must buy this."
+    failed = async_to_sync(generate_interpretation)(reading.pk, FakeInterpreter(response))
+    assert failed.interpretation_status == Reading.InterpretationStatus.FAILED
+    assert not failed.cards.exclude(interpretation="").exists()
+    response = response_for(reading)
+    response.follow_up_prompt = "This is guaranteed."
+    retried = async_to_sync(retry_interpretation)(reading.pk, FakeInterpreter(response))
+    assert retried.interpretation_status == Reading.InterpretationStatus.FAILED
+    assert retried.guidance_flags == ["financial", "sensitive"]
+    assert not retried.celestial_insight

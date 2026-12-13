@@ -112,3 +112,9 @@ uv run python manage.py runserver
 
 **Deck Customization:**
 - [ ] Users can create and manage custom tarot decks.
+
+## Production
+
+The Django journey includes illustrated spreads, English and Ukrainian readings, private history,
+optional accounts, and daily AI allowances. See [deployment and recovery](deploy/README.md)
+for production operations, backup checks and release instructions.
