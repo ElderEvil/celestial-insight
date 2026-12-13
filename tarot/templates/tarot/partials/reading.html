@@ -11,12 +11,11 @@
   <header class="reading-header">
     {% if reading.mentor.is_active and reading.mentor.managed_image_path %}
       <div class="guide-portrait">
-        {% include "tarot/partials/guide_mark.html" %}
         {% include "tarot/partials/portrait.html" with mentor=reading.mentor large=True %}
-        {% include "tarot/partials/guide_mark.html" %}
       </div>
     {% endif %}
     <div class="byline">
+      {% include "tarot/partials/guide_mark.html" %}
       {% if reading.mentor.is_active %}{{ reading.mentor.localized_display_name|short_name }} · {% endif %}
       {{ reading.get_reading_type_display }}
     </div>
