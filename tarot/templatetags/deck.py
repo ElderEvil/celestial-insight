@@ -3,6 +3,7 @@
 
 from django import template
 from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
 
 register = template.Library()
 
@@ -102,3 +103,38 @@ def thumbnail(path):
     if path in ("mentors/neutral.jpg", "mentors/milo.jpg", "mentors/lollykiddie.jpg"):
         return path.replace(".jpg", ".webp")
     return ""
+
+
+@register.filter
+def short_name(name: str) -> str:
+    return name.partition(" — ")[0]
+
+
+REFLECTIONS = {
+    "Focus": _("What stands out when you look at your question through this card?"),
+    "Past": _("What past experience might still be shaping your choices?"),
+    "Present": _("Where do you recognize this pattern in your life right now?"),
+    "Future": _("What small step could change where things are heading?"),
+    "Challenge": _("What feels hardest to face about this situation?"),
+    "Foundation": _("Which belief are you taking for granted?"),
+    "Possibility": _("What would you like to make room for?"),
+    "Near Future": _("What could you try in the next few days?"),
+    "Self": _("What part of this situation can you influence?"),
+    "Environment": _("Who or what around you could offer support?"),
+    "Hopes and Fears": _("What hope might be hiding behind a worry?"),
+    "Outcome": _("What would a good outcome look like to you?"),
+    "Current Path": _("What part of your work still feels meaningful?"),
+    "Strength": _("When have you used this strength before?"),
+    "Next Step": _("What is one action you could take this week?"),
+    "Growth": _("Which skill would you like to develop next?"),
+    "You": _("What do you need from this connection?"),
+    "Connection": _("What have you observed directly between you?"),
+    "Path One": _("What might you gain by choosing the first path?"),
+    "Path Two": _("What would feel different about the second path?"),
+    "Guidance": _("Which boundary or value matters most to you here?"),
+}
+
+
+@register.filter
+def reflection(role: str):
+    return REFLECTIONS.get(role, "")

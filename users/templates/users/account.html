@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% translate "Account" %} · Celestial Insight{% endblock %}
 {% block content %}
-  <section class="history account">
+  <section class="history account panel">
     {% if register %}
       <h1>{% translate "Create a free account" %}</h1>
       <p>{% translate "Keep your username and password safe. Email recovery is unavailable." %}</p>
@@ -15,7 +15,7 @@
       <form method="post">
         {% csrf_token %}
         {{ form.as_div }}
-        <button type="submit">{% if register %}{% translate "Create account" %}{% else %}{% translate "Sign in" %}{% endif %}</button>
+        <button class="primary" type="submit">{% if register %}{% translate "Create account" %}{% else %}{% translate "Sign in" %}{% endif %}</button>
       </form>
     {% endif %}
     {% if register %}

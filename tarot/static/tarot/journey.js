@@ -1,32 +1,69 @@
+function prepareForm() {
+  const form = document.querySelector(".journey-form");
+  if (!form) return;
+  const { question, reading_type: spread, theme, intent } = form.elements;
+  const suggestions = JSON.parse(form.querySelector("#spread-suggestions").textContent);
+  const hints = JSON.parse(form.querySelector("#spread-hints").textContent);
+  const update = () => {
+    const auto = spread.value === "suggest";
+    const key = auto ? suggestions[intent.value + ":" + theme.value]?.[0] : spread.value;
+    const label = Array.from(spread.options).find((option) => option.value === key)?.text;
+    form.querySelector("#suggestion").textContent = (auto && label ? label + " · " : "") + (hints[key] || "");
+    form.querySelectorAll("[data-guide]").forEach((bio) => {
+      bio.hidden = form.elements.mentor.value !== bio.dataset.guide;
+    });
+  };
+  form.onchange = update;
+  update();
+
+  const sample = form.querySelector("#sample");
+  const choices = [...form.querySelector("#questions").content.children].map((item) => item.textContent);
+  const allowSample = () => {
+    sample.hidden = question.value.trim() !== "" && !choices.includes(question.value);
+  };
+  question.oninput = allowSample;
+  allowSample();
+  sample.onclick = () => {
+    question.value = choices[(choices.indexOf(question.value) + 1) % choices.length];
+    question.focus();
+    question.select();
+  };
+}
+
+function showNetworkError() {
+  const warning = document.querySelector("#network-error");
+  warning.hidden = false;
+  warning.scrollIntoView({ block: "nearest" });
+}
+
+document.addEventListener("htmx:beforeRequest", () => {
+  document.querySelector("#network-error").hidden = true;
+});
 document.addEventListener("htmx:beforeSwap", (event) => {
   if ([422, 429].includes(event.detail.xhr.status)) {
     event.detail.shouldSwap = true;
     event.detail.isError = false;
   }
 });
-
-function enableSamples() {
-  const button = document.querySelector("#sample");
-  if (!button) return;
-  const spread = document.querySelector("#id_reading_type");
-  const theme = document.querySelector("#id_theme");
-  const intent = document.querySelector("#id_intent");
-  const suggestions = JSON.parse(document.querySelector("#spread-suggestions").textContent);
-  const update = () => {
-    const recommended = suggestions[intent.value + ":" + theme.value];
-    const label = spread.querySelector('option[value="' + recommended[0] + '"]').textContent;
-    document.querySelector("#suggestion").textContent = spread.value === "suggest" ? "✦ " + label : "";
-  };
-  for (const field of [spread, theme, intent]) field.onchange = update;
-  update();
-  button.hidden = false;
-  button.onclick = () => {
-    const questions = document.querySelector("#questions").content.children;
-    const field = document.querySelector("#id_question");
-    const choices = [...questions].map((q) => q.textContent).filter((q) => q !== field.value);
-    field.value = choices[Math.floor(Math.random() * choices.length)];
-    field.focus();
-  };
+for (const name of ["responseError", "sendError", "timeout"]) {
+  document.addEventListener("htmx:" + name, showNetworkError);
 }
-enableSamples();
-document.addEventListener("htmx:afterSwap", enableSamples);
+document.addEventListener("htmx:afterSwap", (event) => {
+  prepareForm();
+  const reading = document.querySelector("article.reading");
+  if (reading) {
+    document.title = reading.dataset.title;
+    document.querySelector(".language")?.remove();
+    if (event.detail.xhr.status === 201) {
+      reading.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+  const error = document.querySelector(".journey-form .errorlist");
+  if (error) {
+    error.setAttribute("role", "alert");
+    error.scrollIntoView({ block: "center" });
+    error.parentElement.querySelector("input,textarea,select")?.focus({ preventScroll: true });
+  }
+});
+prepareForm();

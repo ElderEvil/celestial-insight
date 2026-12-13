@@ -106,9 +106,7 @@ def test_ukrainian_saved_reading_uses_localized_reflection_notice(client, journe
 
 
 @pytest.mark.django_db
-def test_saved_reading_renders_in_stored_locale_regardless_of_accept_language(
-    client, journey_catalogue
-):
+def test_saved_reading_renders_in_stored_locale_regardless_of_accept_language(client, journey_catalogue):
     client.post("/", journey_payload(journey_catalogue, locale="uk"))
     reading = Reading.objects.get()
 
@@ -191,3 +189,66 @@ def test_journey_uses_product_managed_mentor_image(client):
     assert response.status_code == HTTPStatus.OK
     assert b"/static/mentors/neutral.jpg" in response.content
     assert mentor.avatar_url.encode() not in response.content
+
+
+@pytest.mark.django_db
+def test_meanings_only_draw_never_auto_sends_question(client, journey_catalogue):
+    response = client.post("/", journey_payload(journey_catalogue, cards_only="on"), headers={"HX-Request": "true"})
+    assert response.status_code == HTTPStatus.CREATED
+    reading = Reading.objects.get()
+    for page in (response, client.get(response["HX-Push-Url"])):
+        assert b'hx-trigger="load"' not in page.content
+        assert b"Generate interpretation" in page.content
+        assert b"What past experience" in page.content
+    assert reading.attempts == 0
+    assert client.get("/").context["form"]["cards_only"].value() is True
+
+
+@pytest.mark.django_db
+def test_provider_limit_preserves_meanings_and_shows_retry_only_when_possible(client, journey_catalogue):
+    response = client.post("/", journey_payload(journey_catalogue))
+    reading = Reading.objects.get()
+    reading.interpretation_status = Reading.InterpretationStatus.FAILED
+    reading.attempts = 1
+    reading.interpretation_error = "RateLimitError"
+    reading.save()
+    page = client.get(response.url)
+    assert b"The AI service has reached a limit" in page.content
+    assert b"Retry interpretation" in page.content
+    assert b"RateLimitError" not in page.content
+    assert b"What past experience" in page.content
+    assert b'hx-trigger="load"' not in page.content
+
+    reading.attempts = 3
+    reading.save()
+    exhausted = client.get(response.url)
+    assert b"No retries remain" in exhausted.content
+    assert b"Retry interpretation" not in exhausted.content
+    assert b"try again later" not in exhausted.content
+
+
+@pytest.mark.django_db
+def test_validation_retains_ukrainian_choices_and_privacy_mode(client, journey_catalogue):
+    response = client.post(
+        "/",
+        journey_payload(journey_catalogue, locale="uk", question=" ... ", cards_only="on", tone="serious"),
+        headers={"HX-Request": "true"},
+    )
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    assert "Будь ласка, введіть запитання" in response.content.decode()
+    assert b'name="cards_only" checked' in response.content
+    assert b'value="serious" selected' in response.content
+    assert not Reading.objects.exists()
+
+
+@pytest.mark.django_db
+def test_long_question_and_large_draw_have_navigation(client, journey_catalogue):
+    question = "What can help me decide? " * 12
+    response = client.post(
+        "/", journey_payload(journey_catalogue, question=question, reading_type="celtic_cross_spread")
+    )
+    page = client.get(response.url)
+    assert b"Full question" in page.content
+    assert question.strip() in page.content.decode()
+    assert b'href="#card-10"' in page.content
+    assert b'id="card-10"' in page.content

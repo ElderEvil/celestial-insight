@@ -64,7 +64,9 @@ def owned_readings(request):
 def history(request):
     locale = get_journey_locale(request.GET.get("locale", request.session.get("locale")))
     translation.activate(locale)
-    page = Paginator(owned_readings(request).order_by("-date"), 15).get_page(request.GET.get("page"))
+    page = Paginator(owned_readings(request).select_related("mentor").order_by("-date"), 15).get_page(
+        request.GET.get("page")
+    )
     owner = request.session.get(ANONYMOUS_OWNER_SESSION_KEY)
     claimable = bool(
         request.user.is_authenticated
@@ -76,7 +78,7 @@ def history(request):
 
 def get_owned_reading(request, reading_id: int) -> Reading:
     try:
-        return owned_readings(request).prefetch_related("cards__card").get(id=reading_id)
+        return owned_readings(request).select_related("mentor").prefetch_related("cards__card").get(id=reading_id)
     except Reading.DoesNotExist as error:
         raise Http404 from error
 
@@ -91,18 +93,18 @@ def reading_journey(request):
         locale = get_journey_locale(request.GET.get("locale", request.session.get("locale")))
         translation.activate(locale)
         count_event("visits")
-        form = ReadingJourneyForm(initial={"locale": locale})
+        form = ReadingJourneyForm(initial={"locale": locale, "cards_only": request.session.get("cards_only", False)})
         return render(request, "tarot/journey.html", journey_context(form, locale))
 
+    locale = get_journey_locale(request.POST.get("locale"))
+    translation.activate(locale)
     form = ReadingJourneyForm(request.POST)
     if not form.is_valid():
-        locale = get_journey_locale(request.POST.get("locale"))
-        translation.activate(locale)
         template = "tarot/partials/journey_form.html" if is_htmx(request) else "tarot/journey.html"
         return render(request, template, journey_context(form, locale), status=422)
 
     request.session["locale"] = form.cleaned_data["locale"]
-    translation.activate(form.cleaned_data["locale"])
+    request.session["cards_only"] = form.cleaned_data["cards_only"]
     owner_key = get_anonymous_owner_key(request)
     try:
         reading = create_draw(request, form, owner_key)
@@ -110,10 +112,14 @@ def reading_journey(request):
         form.add_error(None, _("Daily draw limit reached. Please try again tomorrow."))
         template = "tarot/partials/journey_form.html" if is_htmx(request) else "tarot/journey.html"
         return render(request, template, journey_context(form, form.cleaned_data["locale"]), status=429)
-    translation.activate(reading.locale)
     if is_htmx(request):
         reading = get_owned_reading(request, reading.id)
-        response = render(request, "tarot/partials/reading.html", {"reading": reading}, status=201)
+        response = render(
+            request,
+            "tarot/partials/reading.html",
+            {"reading": reading, "auto_interpret": not form.cleaned_data["cards_only"]},
+            status=201,
+        )
         response["HX-Push-Url"] = reverse("tarot:reading-detail", args=[reading.id])
         return response
     return redirect("tarot:reading-detail", reading_id=reading.id)

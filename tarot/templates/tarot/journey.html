@@ -1,15 +1,12 @@
 {% extends "tarot/base.html" %}
 {% load i18n %}
-
 {% block title %}{% translate "Begin a reading · Celestial Insight" %}{% endblock %}
-
 {% block topbar_actions %}
-  <nav class="locale-switch" aria-label="{% translate 'Language' %}">
-    <a href="{% url 'tarot:journey' %}?locale=en" lang="en" hreflang="en"{% if locale == "en" %} aria-current="true"{% endif %}>EN</a>
-    <a href="{% url 'tarot:journey' %}?locale=uk" lang="uk" hreflang="uk"{% if locale == "uk" %} aria-current="true"{% endif %}>УКР</a>
-  </nav>
+  <a class="language" rel="alternate" href="{% url 'tarot:journey' %}?locale={% if locale == 'uk' %}en{% else %}uk{% endif %}" aria-label="{% if locale == 'uk' %}English{% else %}Українська{% endif %}" title="{% translate 'Language' %}">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+    {% if locale == "uk" %}EN{% else %}УКР{% endif %}
+  </a>
 {% endblock %}
-
 {% block content %}
   {% include "tarot/partials/journey_form.html" %}
 {% endblock %}

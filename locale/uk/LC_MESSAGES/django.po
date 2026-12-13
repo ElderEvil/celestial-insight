@@ -325,3 +325,165 @@ msgstr "Гостьові читання доступні в цьому брау�
 
 msgid "Daily activity"
 msgstr "Активність за день"
+
+msgid "Main navigation"
+msgstr "Головна навігація"
+
+msgid "Connection interrupted. Check My readings before trying again."
+msgstr "З’єднання перервано. Перш ніж повторити спробу, перегляньте «Мої читання»."
+
+msgid "Begin your reading"
+msgstr "Почніть читання"
+
+msgid "Ask a question, choose a spread and see what the cards suggest."
+msgstr "Поставте запитання, оберіть розклад і дізнайтеся, що підкажуть карти."
+
+msgid "Every draw includes card meanings. Add a guide’s interpretation if you’d like a personal reflection."
+msgstr "Кожен розклад містить значення карт. За бажанням додайте особисте тлумачення від наставника."
+
+msgid "Inspire me"
+msgstr "Приклад"
+
+msgid "Card meanings only"
+msgstr "Лише значення карт"
+
+msgid "Drawing cards…"
+msgstr "Витягуємо карти…"
+
+msgid "Your question is saved. You can ask for an AI interpretation later."
+msgstr "Запитання буде збережено. Тлумачення від ШІ можна отримати пізніше."
+
+msgid "What is on your mind?"
+msgstr "Що вас хвилює?"
+
+msgid "1 card · Focus on one idea or a single next step."
+msgstr "1 карта · Зосередьтеся на одній ідеї або наступному кроці."
+
+msgid "3 cards · See how a situation is unfolding."
+msgstr "3 карти · Як розвивається ситуація."
+
+msgid "10 cards · Look at a situation from several angles."
+msgstr "10 карт · Розгляньте ситуацію з різних боків."
+
+msgid "5 cards · Explore strengths, challenges and next steps at work."
+msgstr "5 карт · Сильні сторони, виклики та наступні кроки в роботі."
+
+msgid "5 cards · Consider your connection and two possible paths."
+msgstr "5 карт · Розгляньте ваш зв’язок і два можливі шляхи."
+
+msgid "Saved to My readings"
+msgstr "Збережено в «Мої читання»"
+
+msgid "Interpretation"
+msgstr "Тлумачення"
+
+msgid "Your cards are ready"
+msgstr "Ваші карти готові"
+
+msgid "The AI service has reached a limit. Explore the card meanings below and try again later."
+msgstr "Сервіс ШІ досяг ліміту. Перегляньте значення карт нижче й повторіть спробу пізніше."
+
+msgid "The AI interpretation is unavailable. You can still explore each card below."
+msgstr "Тлумачення від ШІ недоступне. Ви можете переглянути значення кожної карти нижче."
+
+msgid "Interpreting…"
+msgstr "Тлумачимо…"
+
+msgid "No retries remain for this draw."
+msgstr "Спроби для цього розкладу вичерпано."
+
+msgid "Your interpretation is in progress. Refresh in a moment to see it."
+msgstr "Тлумачення готується. Оновіть сторінку за мить."
+
+msgid "Read each card below or send your question and cards to OpenAI for a personal interpretation."
+msgstr "Перегляньте значення карт нижче або надішліть запитання та карти до OpenAI для особистого тлумачення."
+
+msgid "Check progress"
+msgstr "Перевірити стан"
+
+msgid "Card meaning"
+msgstr "Значення карти"
+
+msgid "Interpreted"
+msgstr "З тлумаченням"
+
+msgid "Cards saved"
+msgstr "Карти збережено"
+
+msgid "Three-Card Spread"
+msgstr "Три карти"
+
+msgid "Career Path Spread"
+msgstr "Кар’єрний шлях"
+
+msgid "Love Spread"
+msgstr "Розклад на стосунки"
+
+msgid "Celtic Cross Spread"
+msgstr "Кельтський хрест"
+
+msgid "What stands out when you look at your question through this card?"
+msgstr "Що впадає в око, коли ви дивитеся на своє запитання крізь цю карту?"
+
+msgid "What past experience might still be shaping your choices?"
+msgstr "Який досвід із минулого досі впливає на ваш вибір?"
+
+msgid "Where do you recognize this pattern in your life right now?"
+msgstr "Де у своєму житті ви зараз помічаєте цю закономірність?"
+
+msgid "What small step could change where things are heading?"
+msgstr "Який невеликий крок може змінити напрям подій?"
+
+msgid "What feels hardest to face about this situation?"
+msgstr "Що в цій ситуації вам найважче прийняти?"
+
+msgid "Which belief are you taking for granted?"
+msgstr "Яке переконання ви сприймаєте як належне?"
+
+msgid "What would you like to make room for?"
+msgstr "Для чого вам хотілося б звільнити місце?"
+
+msgid "What could you try in the next few days?"
+msgstr "Що можна спробувати в найближчі дні?"
+
+msgid "What part of this situation can you influence?"
+msgstr "На яку частину цієї ситуації ви можете вплинути?"
+
+msgid "Who or what around you could offer support?"
+msgstr "Хто або що поруч може вас підтримати?"
+
+msgid "What hope might be hiding behind a worry?"
+msgstr "Яке сподівання може ховатися за тривогою?"
+
+msgid "What would a good outcome look like to you?"
+msgstr "Яким ви бачите добрий для себе результат?"
+
+msgid "What part of your work still feels meaningful?"
+msgstr "Що у вашій роботі досі має для вас сенс?"
+
+msgid "When have you used this strength before?"
+msgstr "Коли ви вже спиралися на цю сильну сторону?"
+
+msgid "What is one action you could take this week?"
+msgstr "Яку одну дію ви можете зробити цього тижня?"
+
+msgid "Which skill would you like to develop next?"
+msgstr "Яку навичку вам хотілося б розвинути далі?"
+
+msgid "What do you need from this connection?"
+msgstr "Чого ви потребуєте від цих стосунків?"
+
+msgid "What have you observed directly between you?"
+msgstr "Що ви безпосередньо помічали у вашій взаємодії?"
+
+msgid "What might you gain by choosing the first path?"
+msgstr "Що ви можете отримати, обравши перший шлях?"
+
+msgid "What would feel different about the second path?"
+msgstr "Які відчуття змінилися б на другому шляху?"
+
+msgid "Which boundary or value matters most to you here?"
+msgstr "Яка межа чи цінність для вас тут найважливіша?"
+
+msgid "Full question"
+msgstr "Повне запитання"

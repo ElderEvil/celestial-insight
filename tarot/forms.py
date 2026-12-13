@@ -9,8 +9,13 @@ from tarot.spreads import SPREADS
 
 class ReadingJourneyForm(forms.Form):
     mentor = forms.ModelChoiceField(label=_("Mentor"), queryset=Mentor.objects.none())
-    question = forms.CharField(label=_("Your question"), max_length=1000, widget=forms.Textarea(attrs={"rows": 4}))
-    reading_type = forms.ChoiceField(label=_("Spread"), choices=[])
+    question = forms.CharField(
+        label=_("Your question"),
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": _("What is on your mind?")}),
+    )
+    reading_type = forms.ChoiceField(label=_("Spread"), choices=[], initial="three_card_spread")
+    cards_only = forms.BooleanField(required=False, label=_("Card meanings only"))
     intent = forms.ChoiceField(
         label=_("Intent"),
         required=False,
@@ -51,7 +56,18 @@ class ReadingJourneyForm(forms.Form):
         self.fields["reading_type"].choices = [("suggest", _("Recommend a spread"))] + [
             (key.value, _(spread.name)) for key, spread in SPREADS.items() if spread.is_active
         ]
+        self.fields["reading_type"].widget.attrs["aria-describedby"] = "suggestion"
         self.fields["mentor"].queryset = Mentor.objects.filter(is_active=True).order_by("name")
+
+    @property
+    def spread_hints(self) -> dict[str, str]:
+        return {
+            "single_card": _("1 card · Focus on one idea or a single next step."),
+            "three_card_spread": _("3 cards · See how a situation is unfolding."),
+            "celtic_cross_spread": _("10 cards · Look at a situation from several angles."),
+            "career_path_spread": _("5 cards · Explore strengths, challenges and next steps at work."),
+            "love_spread": _("5 cards · Consider your connection and two possible paths."),
+        }
 
     @property
     def suggestions(self):
