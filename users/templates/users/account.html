@@ -1,6 +1,10 @@
 {% extends "tarot/base.html" %}
+
 {% load i18n %}
-{% block title %}{% translate "Account" %} · Celestial Insight{% endblock %}
+
+{% block title %}
+  {% translate "Account" %} · Celestial Insight
+{% endblock %}
 {% block content %}
   <section class="history account panel">
     {% if register %}
@@ -13,28 +17,45 @@
       <p role="alert">{{ error }}</p>
     {% else %}
       {% if google_enabled %}
-        {% if google_error %}<p role="alert">{% translate "Google sign-in was interrupted. Try again or use another method." %}</p>{% endif %}
-        <form method="post" action="{% url 'headless:browser:socialaccount:redirect_to_provider' %}">
+        {% if google_error %}
+          <p role="alert">{% translate "Google sign-in was interrupted. Try again or use another method." %}</p>
+        {% endif %}
+        <form method="post"
+              action="{% url 'headless:browser:socialaccount:redirect_to_provider' %}">
           {% csrf_token %}
-          <input type="hidden" name="provider" value="google">
-          <input type="hidden" name="process" value="login">
-          <input type="hidden" name="callback_url" value="{% url 'sign-in' %}?google=1&amp;locale={{ LANGUAGE_CODE }}">
+          <input type="hidden" name="provider" value="google" />
+          <input type="hidden" name="process" value="login" />
+          <input type="hidden"
+                 name="callback_url"
+                 value="{% url 'sign-in' %}?google=1&amp;locale={{ LANGUAGE_CODE }}" />
           <button class="secondary provider" type="submit">{% translate "Continue with Google" %}</button>
         </form>
       {% endif %}
       {% if telegram_enabled %}
         <details class="telegram-login"{% if telegram_error %} open{% endif %}>
           <summary class="secondary provider">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 22 2l-6 20-5-8-9-4Zm9 4L22 2"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 10 22 2l-6 20-5-8-9-4Zm9 4L22 2" />
+            </svg>
             {% translate "Continue with Telegram" %}
           </summary>
           <form method="post">
             {% csrf_token %}
-            <input type="hidden" name="method" value="telegram">
-            <p>{% translate "Open @evil_celestial_bot, tap Start or send /login, then paste your code here. It expires in 5 minutes." %}</p>
-            <a href="https://t.me/evil_celestial_bot?start=login" target="_blank" rel="noopener noreferrer">{% translate "Get a Telegram code" %} ↗</a>
+            <input type="hidden" name="method" value="telegram" />
+            <p>
+              {% translate "Open @evil_celestial_bot, tap Start or send /login, then paste your code here. It expires in 5 minutes." %}
+            </p>
+            <a href="https://t.me/evil_celestial_bot?start=login"
+               target="_blank"
+               rel="noopener noreferrer">{% translate "Get a Telegram code" %} ↗</a>
             <label for="code">{% translate "One-time code" %}</label>
-            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{12}" maxlength="12" required>
+            <input id="code"
+                   name="code"
+                   inputmode="numeric"
+                   autocomplete="one-time-code"
+                   pattern="[0-9]{12}"
+                   maxlength="12"
+                   required />
             {% if telegram_error %}<p role="alert">{{ telegram_error }}</p>{% endif %}
             <button class="primary" type="submit">{% translate "Sign in" %}</button>
           </form>
@@ -46,7 +67,13 @@
       <form method="post">
         {% csrf_token %}
         {{ form.as_div }}
-        <button class="primary" type="submit">{% if register %}{% translate "Create account" %}{% else %}{% translate "Sign in" %}{% endif %}</button>
+        <button class="primary" type="submit">
+          {% if register %}
+            {% translate "Create account" %}
+          {% else %}
+            {% translate "Sign in" %}
+          {% endif %}
+        </button>
       </form>
     {% endif %}
     {% if register %}

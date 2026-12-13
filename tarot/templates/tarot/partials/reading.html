@@ -1,122 +1,159 @@
 {% load i18n deck %}
+
 {% with voice=reading.mentor|guide_voice %}
-<article id="journey-region" class="reading"{% if reading.mentor.is_active %} data-reader="{{ reading.mentor.slug }}"{% endif %} tabindex="-1" data-title="{% translate 'Your reading · Celestial Insight' %}">
-  <div class="row reading-tools">
-    <span class="saved">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-      {% translate "Saved to My readings" %}
-    </span>
-    <a class="sign" href="{% url 'tarot:journey' %}?locale={{ reading.locale }}">{% translate "New reading" %}</a>
-  </div>
-  <header class="reading-header">
-    {% if reading.mentor.is_active and reading.mentor.managed_image_path %}
-      <div class="guide-portrait">
-        {% include "tarot/partials/portrait.html" with mentor=reading.mentor large=True %}
-      </div>
-    {% endif %}
-    <div class="byline">
-      {% include "tarot/partials/guide_mark.html" %}
-      {% if reading.mentor.is_active %}{{ reading.mentor.localized_display_name|short_name }} · {% endif %}
-      {{ reading.get_reading_type_display }}
+  <article id="journey-region"
+           class="reading"
+           {% if reading.mentor.is_active %}data-reader="{{ reading.mentor.slug }}"{% endif %}
+           tabindex="-1"
+           data-title="{% translate 'Your reading · Celestial Insight' %}">
+    <div class="row reading-tools">
+      <span class="saved">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12 3 3 5-6" />
+        </svg>
+        {% translate "Saved to My readings" %}
+      </span>
+      <a class="sign"
+         href="{% url 'tarot:journey' %}?locale={{ reading.locale }}">{% translate "New reading" %}</a>
     </div>
-    {% if reading.question|length > 160 %}
-      <h1>{{ reading.question|truncatechars:120 }}</h1>
-      <details class="full-question">
-        <summary>{% translate "Full question" %}</summary>
-        <p>{{ reading.question }}</p>
-      </details>
-    {% else %}
-      <h1>{{ reading.question }}</h1>
-    {% endif %}
-  </header>
-
-  <section class="reading-status" aria-live="polite" aria-label="{% translate 'Interpretation' %}">
-    {% if limited %}
-      <p role="alert">{{ limited }}</p>
-    {% elif reading.interpretation_status == "completed" %}
-      <h2>{{ voice.heading }}</h2>
-      <p class="insight">{{ reading.celestial_insight|linebreaksbr }}</p>
-    {% elif reading.interpretation_status == "failed" %}
-      <div>
-        <h2>{% translate "Your cards are ready" %}</h2>
-        {% if reading.interpretation_error == 'RateLimitError' and reading.attempts < 3 %}
-          <p>{% translate "The AI service has reached a limit. Explore the card meanings below and try again later." %}</p>
-        {% else %}
-          <p>{% translate "The AI interpretation is unavailable. You can still explore each card below." %}</p>
-        {% endif %}
-        {% if reading.attempts < 3 %}{% include "tarot/partials/ai_privacy.html" %}{% endif %}
+    <header class="reading-header">
+      {% if reading.mentor.is_active and reading.mentor.managed_image_path %}
+        <div class="guide-portrait">{% include "tarot/partials/portrait.html" with mentor=reading.mentor large=True %}</div>
+      {% endif %}
+      <div class="byline">
+        {% include "tarot/partials/guide_mark.html" %}
+        {% if reading.mentor.is_active %}{{ reading.mentor.localized_display_name|short_name }} ·{% endif %}
+        {{ reading.get_reading_type_display }}
       </div>
-      {% if reading.attempts < 3 %}
-        <form method="post" action="{% url 'tarot:reading-retry' reading.id %}" hx-post="{% url 'tarot:reading-retry' reading.id %}" hx-target="#journey-region" hx-swap="outerHTML" hx-disabled-elt="find button">
-          {% csrf_token %}
-          <button class="secondary"><span>{% translate "Retry interpretation" %}</span><span class="busy">{% translate "Interpreting…" %}</span></button>
-        </form>
+      {% if reading.question|length > 160 %}
+        <h1>{{ reading.question|truncatechars:120 }}</h1>
+        <details class="full-question">
+          <summary>{% translate "Full question" %}</summary>
+          <p>{{ reading.question }}</p>
+        </details>
       {% else %}
-        <p>{% translate "No retries remain for this draw." %}</p>
+        <h1>{{ reading.question }}</h1>
       {% endif %}
-    {% else %}
-      {% if auto_interpret %}
-        <p class="progress">{{ voice.progress }}</p>
-      {% elif reading.started_at %}
-        <p>{% translate "Your interpretation is in progress. Refresh in a moment to see it." %}</p>
-      {% else %}
+    </header>
+    <section class="reading-status"
+             aria-live="polite"
+             aria-label="{% translate 'Interpretation' %}">
+      {% if limited %}
+        <p role="alert">{{ limited }}</p>
+      {% elif reading.interpretation_status == "completed" %}
+        <h2>{{ voice.heading }}</h2>
+        <p class="insight">{{ reading.celestial_insight|linebreaksbr }}</p>
+      {% elif reading.interpretation_status == "failed" %}
         <div>
-          <p>{{ voice.invitation }}</p>
-          {% include "tarot/partials/ai_privacy.html" %}
-        </div>
-      {% endif %}
-      <form method="post" action="{% url 'tarot:reading-interpret' reading.id %}" hx-post="{% url 'tarot:reading-interpret' reading.id %}" {% if auto_interpret %}hx-trigger="load"{% endif %} hx-target="#journey-region" hx-swap="outerHTML" hx-disabled-elt="find button">
-        {% csrf_token %}
-        <button class="secondary"><span>{% if reading.started_at %}{% translate "Check progress" %}{% else %}{% translate "Ask my guide" %}{% endif %}</span><span class="busy">{% translate "Interpreting…" %}</span></button>
-      </form>
-    {% endif %}
-  </section>
-
-  {% if reading.cards.all|length > 3 %}
-    <nav class="positions" aria-label="{% translate 'Spread' %}">
-      {% for item in reading.cards.all %}
-        <a href="#card-{{ item.position }}">{{ item.position }} · {% translate item.role %}</a>
-      {% endfor %}
-    </nav>
-  {% endif %}
-  <ol class="cards" aria-label="{% translate 'Spread' %}">
-    {% for item in reading.cards.all %}
-      <li class="card-tile panel" tabindex="-1" id="card-{{ item.position }}">
-        <div class="card-art" aria-hidden="true">
-          <svg class="face {{ item.orientation }}" viewBox="0 0 88 134" fill="none" stroke="currentColor">
-            <rect x="4" y="4" width="80" height="126" rx="6"/>
-            <path d="M12 43Q44 -8 76 43M12 91Q44 142 76 91M44 115v10m-5-5h10"/>
-            <circle cx="44" cy="67" r="35" stroke-dasharray="1 3"/>
-            <path d="{{ item.card|emblem }}" transform="translate(12 35)" stroke-width="1.7" stroke-linejoin="round"/>
-            <text x="44" y="17" stroke="none" fill="currentColor" text-anchor="middle" font-size="11">{{ item.card.number|default_if_none:"✦" }}</text>
-          </svg>
-        </div>
-        <div>
-          <span class="card-role">{{ item.position }} · {% translate item.role %}</span>
-          <h2 class="card-name">{{ item.card|card_title }}</h2>
-          <small>{{ item.get_orientation_display }}</small>
-        </div>
-        <div class="meaning">
-          {% if item.interpretation %}
-            <p>{{ item.interpretation }}</p>
-            <details><summary>{% translate "Card meaning" %}</summary><p>{{ item|meaning }}</p></details>
+          <h2>{% translate "Your cards are ready" %}</h2>
+          {% if reading.interpretation_error == 'RateLimitError' and reading.attempts < 3 %}
+            <p>{% translate "The AI service has reached a limit. Explore the card meanings below and try again later." %}</p>
           {% else %}
-            <p>{{ item|meaning }}</p>
-            {% with reflection=item.role|reflection %}
-              {% if reflection %}<p class="prompt">{{ reflection }}</p>{% endif %}
-            {% endwith %}
+            <p>{% translate "The AI interpretation is unavailable. You can still explore each card below." %}</p>
+          {% endif %}
+          {% if reading.attempts < 3 %}
+            {% include "tarot/partials/ai_privacy.html" %}
           {% endif %}
         </div>
-      </li>
-    {% endfor %}
-  </ol>
-  <footer>
-    <p>{% translate "Tarot offers space for reflection, not certain predictions or professional advice." %}</p>
-    {% if not request.user.is_authenticated %}
-      <p>{% translate "Guest readings stay accessible in this browser until your session expires." %}
-        <a href="{% url 'register' %}?locale={{ reading.locale }}">{% translate "Create a free account" %}</a>
-      </p>
+        {% if reading.attempts < 3 %}
+          <form method="post"
+                action="{% url 'tarot:reading-retry' reading.id %}"
+                hx-post="{% url 'tarot:reading-retry' reading.id %}"
+                hx-target="#journey-region"
+                hx-swap="outerHTML"
+                hx-disabled-elt="find button">
+            {% csrf_token %}
+            <button class="secondary">
+              <span>{% translate "Retry interpretation" %}</span><span class="busy">{% translate "Interpreting…" %}</span>
+            </button>
+          </form>
+        {% else %}
+          <p>{% translate "No retries remain for this draw." %}</p>
+        {% endif %}
+      {% else %}
+        {% if auto_interpret %}
+          <p class="progress">{{ voice.progress }}</p>
+        {% elif reading.started_at %}
+          <p>{% translate "Your interpretation is in progress. Refresh in a moment to see it." %}</p>
+        {% else %}
+          <div>
+            <p>{{ voice.invitation }}</p>
+            {% include "tarot/partials/ai_privacy.html" %}
+          </div>
+        {% endif %}
+        <form method="post"
+              action="{% url 'tarot:reading-interpret' reading.id %}"
+              hx-post="{% url 'tarot:reading-interpret' reading.id %}"
+              {% if auto_interpret %}hx-trigger="load"{% endif %}
+              hx-target="#journey-region"
+              hx-swap="outerHTML"
+              hx-disabled-elt="find button">
+          {% csrf_token %}
+          <button class="secondary">
+            <span>
+              {% if reading.started_at %}
+                {% translate "Check progress" %}
+              {% else %}
+                {% translate "Ask my guide" %}
+              {% endif %}
+            </span><span class="busy">{% translate "Interpreting…" %}</span>
+          </button>
+        </form>
+      {% endif %}
+    </section>
+    {% if reading.cards.all|length > 3 %}
+      <nav class="positions" aria-label="{% translate 'Spread' %}">
+        {% for item in reading.cards.all %}
+          <a href="#card-{{ item.position }}">{{ item.position }} · {% translate item.role %}</a>
+        {% endfor %}
+      </nav>
     {% endif %}
-  </footer>
-</article>
+    <ol class="cards" aria-label="{% translate 'Spread' %}">
+      {% for item in reading.cards.all %}
+        <li class="card-tile panel" tabindex="-1" id="card-{{ item.position }}">
+          <div class="card-art" aria-hidden="true">
+            <svg class="face {{ item.orientation }}"
+                 viewBox="0 0 88 134"
+                 fill="none"
+                 stroke="currentColor">
+              <rect x="4" y="4" width="80" height="126" rx="6" />
+              <path d="M12 43Q44 -8 76 43M12 91Q44 142 76 91M44 115v10m-5-5h10" />
+              <circle cx="44" cy="67" r="35" stroke-dasharray="1 3" />
+              <path d="{{ item.card|emblem }}" transform="translate(12 35)" stroke-width="1.7" stroke-linejoin="round" />
+              <text x="44" y="17" stroke="none" fill="currentColor" text-anchor="middle" font-size="11">{{ item.card.number|default_if_none:"✦" }}</text>
+            </svg>
+          </div>
+          <div>
+            <span class="card-role">{{ item.position }} · {% translate item.role %}</span>
+            <h2 class="card-name">{{ item.card|card_title }}</h2>
+            <small>{{ item.get_orientation_display }}</small>
+          </div>
+          <div class="meaning">
+            {% if item.interpretation %}
+              <p>{{ item.interpretation }}</p>
+              <details>
+                <summary>{% translate "Card meaning" %}</summary>
+                <p>{{ item|meaning }}</p>
+              </details>
+            {% else %}
+              <p>{{ item|meaning }}</p>
+              {% with reflection=item.role|reflection %}
+                {% if reflection %}<p class="prompt">{{ reflection }}</p>{% endif %}
+              {% endwith %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+    <footer>
+      <p>{% translate "Tarot offers space for reflection, not certain predictions or professional advice." %}</p>
+      {% if not request.user.is_authenticated %}
+        <p>
+          {% translate "Guest readings stay accessible in this browser until your session expires." %}
+          <a href="{% url 'register' %}?locale={{ reading.locale }}">{% translate "Create a free account" %}</a>
+        </p>
+      {% endif %}
+    </footer>
+  </article>
 {% endwith %}

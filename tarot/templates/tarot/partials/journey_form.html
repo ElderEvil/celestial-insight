@@ -1,24 +1,38 @@
 {% load static i18n deck %}
+
 <div id="journey-region" class="workspace">
   <header class="intro">
-    <img class="oracle" src="{% static 'tarot/oracle.svg' %}" alt="" width="600" height="450">
+    <img class="oracle"
+         src="{% static 'tarot/oracle.svg' %}"
+         alt=""
+         width="600"
+         height="450" />
     <div>
       <h1 aria-label="{% translate 'Begin a reflective tarot reading' %}">{% translate "Begin your reading" %}</h1>
       <p>{% translate "Ask a question, choose a spread and see what the cards suggest." %}</p>
       <details class="onboard">
         <summary>{% translate "How it works" %}</summary>
-        <p>{% translate "Every draw includes card meanings. Add a guide’s interpretation if you’d like a personal reflection." %}</p>
+        <p>
+          {% translate "Every draw includes card meanings. Add a guide’s interpretation if you’d like a personal reflection." %}
+        </p>
         {% if request.user.is_authenticated %}
           <p>{% blocktranslate %}Your account gets {{ account_limit }} AI attempts each day.{% endblocktranslate %}</p>
         {% else %}
-          <p>{% blocktranslate %}Guests share {{ daily_limit }} AI attempts per network each day. A free account gets {{ account_limit }}.{% endblocktranslate %}</p>
+          <p>
+            {% blocktranslate %}Guests share {{ daily_limit }} AI attempts per network each day. A free account gets {{ account_limit }}.{% endblocktranslate %}
+          </p>
           <a href="{% url 'register' %}?locale={{ locale }}">{% translate "Create a free account" %}</a>
         {% endif %}
       </details>
     </div>
   </header>
-
-  <form method="post" action="{% url 'tarot:journey' %}" class="journey-form panel" hx-post="{% url 'tarot:journey' %}" hx-target="#journey-region" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
+  <form method="post"
+        action="{% url 'tarot:journey' %}"
+        class="journey-form panel"
+        hx-post="{% url 'tarot:journey' %}"
+        hx-target="#journey-region"
+        hx-swap="outerHTML"
+        hx-disabled-elt="find button[type='submit']">
     {% csrf_token %}
     {{ form.locale.as_hidden }}
     {{ form.non_field_errors }}
@@ -26,7 +40,9 @@
       <div class="row">
         <label for="{{ form.question.id_for_label }}">{% translate "Your question" %}</label>
         <button class="link" type="button" id="sample" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4" />
+          </svg>
           {% translate "Inspire me" %}
         </button>
       </div>
@@ -41,7 +57,10 @@
     <div class="field">
       <label for="{{ form.reading_type.id_for_label }}">{% translate "Spread" %}</label>
       <div class="spread-picker">
-        <svg class="icon" viewBox="0 0 28 24" aria-hidden="true"><rect x="9" y="3" width="10" height="17" rx="1.5"/><path d="M6 6 1 8l5 14 4-1m12-15 5 2-5 14-4-1M14 9v5m-2-2.5h4"/></svg>
+        <svg class="icon" viewBox="0 0 28 24" aria-hidden="true">
+          <rect x="9" y="3" width="10" height="17" rx="1.5" />
+          <path d="M6 6 1 8l5 14 4-1m12-15 5 2-5 14-4-1M14 9v5m-2-2.5h4" />
+        </svg>
         {{ form.reading_type }}
       </div>
       {{ form.reading_type.errors }}
@@ -60,7 +79,12 @@
         <span class="row">
           {% translate "Choose your guide" %}
           {% if mentors|length > 3 %}
-            <button id="toggle-guides" class="link" type="button" aria-controls="guides" aria-expanded="false" hidden>
+            <button id="toggle-guides"
+                    class="link"
+                    type="button"
+                    aria-controls="guides"
+                    aria-expanded="false"
+                    hidden>
               <span>{% blocktranslate with total=mentors|length %}All guides ({{ total }}){% endblocktranslate %}</span>
               <span>{% translate "Show fewer" %}</span>
             </button>
@@ -70,29 +94,46 @@
       <div class="mentor-list" id="guides">
         {% for mentor in mentors %}
           {% with voice=mentor|guide_voice %}
-          <label class="mentor-card">
-            <input type="radio" data-reader="{{ mentor.slug }}" data-prompt="{{ voice.prompt }}" aria-describedby="guide-{{ mentor.pk }}" name="mentor" value="{{ mentor.pk }}"{% if form.mentor.value|stringformat:"s" == mentor.pk|stringformat:"s" %} checked{% elif not form.mentor.value and forloop.first %} checked{% endif %}>
-            {% include "tarot/partials/portrait.html" %}
-            <span>{{ mentor.localized_display_name|short_name }}</span>
-            <svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          </label>
-          <div class="guide-note" data-guide="{{ mentor.pk }}">
-            <p id="guide-{{ mentor.pk }}">{% include "tarot/partials/guide_mark.html" %}{{ voice.greeting }}</p>
-            {% if mentor.localized_biography %}
-              <details>
-                <summary>{% blocktranslate with name=mentor.localized_display_name|short_name %}About {{ name }}{% endblocktranslate %}</summary>
-                <p>{{ mentor.localized_biography }}</p>
-              </details>
-            {% endif %}
-          </div>
+            <label class="mentor-card">
+              <input type="radio"
+                     data-reader="{{ mentor.slug }}"
+                     data-prompt="{{ voice.prompt }}"
+                     aria-describedby="guide-{{ mentor.pk }}"
+                     name="mentor"
+                     value="{{ mentor.pk }}"
+                     {% if form.mentor.value|stringformat:"s" == mentor.pk|stringformat:"s" %} checked{% elif not form.mentor.value and forloop.first %} checked{% endif %} />
+              {% include "tarot/partials/portrait.html" %}
+              <span>{{ mentor.localized_display_name|short_name }}</span>
+              <svg class="tick" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 8 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </label>
+            <div class="guide-note" data-guide="{{ mentor.pk }}">
+              <p id="guide-{{ mentor.pk }}">
+                {% include "tarot/partials/guide_mark.html" %}
+                {{ voice.greeting }}
+              </p>
+              {% if mentor.localized_biography %}
+                <details>
+                  <summary>
+                    {% blocktranslate with name=mentor.localized_display_name|short_name %}About {{ name }}{% endblocktranslate %}
+                  </summary>
+                  <p>{{ mentor.localized_biography }}</p>
+                </details>
+              {% endif %}
+            </div>
           {% endwith %}
         {% endfor %}
       </div>
       {{ form.mentor.errors }}
     </fieldset>
-    <details class="preferences"{% if form.intent.errors or form.tone.errors or form.theme.errors %} open{% endif %}>
+    <details class="preferences"
+             {% if form.intent.errors or form.tone.errors or form.theme.errors %}open{% endif %}>
       <summary>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h5m4 0h9M3 17h9m4 0h5" />
+          <circle cx="10" cy="7" r="2.5" /><circle cx="14" cy="17" r="2.5" />
+        </svg>
         {% translate "Personalize your reading" %}
       </summary>
       <div class="options">
@@ -104,11 +145,16 @@
       </div>
     </details>
     <label class="mode">
-      <input type="checkbox" role="switch" name="cards_only"{% if form.cards_only.value %} checked{% endif %}>
+      <input type="checkbox"
+             role="switch"
+             name="cards_only"
+             {% if form.cards_only.value %}checked{% endif %} />
       <span>{% translate "Card meanings only" %}</span>
     </label>
     <button class="primary draw" type="submit">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6m-2 11v4m-2-2h4" />
+      </svg>
       <span>{% translate "Draw cards" %}</span><span class="busy">{% translate "Drawing cards…" %}</span>
     </button>
     <div class="privacy">

@@ -1,13 +1,18 @@
 {% load static i18n %}
+
 {% get_current_language as LANGUAGE_CODE %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'en' }}">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#100e1f">
-    <title>{% block title %}{% translate "Celestial Insight" %}{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'tarot/journey.css' %}?v=13">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#100e1f" />
+    <title>
+      {% block title %}
+        {% translate "Celestial Insight" %}
+      {% endblock %}
+    </title>
+    <link rel="stylesheet" href="{% static 'tarot/journey.css' %}?v=13" />
     <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
     <script src="{% static 'tarot/sounds.js' %}?v=2" defer></script>
     <script src="{% static 'tarot/journey.js' %}?v=9" defer></script>
@@ -15,28 +20,39 @@
   <body hx-history="false">
     <header class="mast">
       <nav class="topbar" aria-label="{% translate 'Main navigation' %}">
-        <a class="brand" href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">
+        <a class="brand"
+           href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">
           <svg viewBox="0 0 38 38" width="36" height="36" aria-hidden="true">
-            <path d="M22 4A15 15 0 1 0 34 23 14 14 0 0 1 22 4Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
-            <path d="M26 4Q27 12 34 13 27 14 26 22 25 14 18 13 25 12 26 4M14 17l1.4 3.6L19 22l-3.6 1.4L14 27l-1.4-3.6L9 22l3.6-1.4Z" fill="currentColor"/>
+            <path d="M22 4A15 15 0 1 0 34 23 14 14 0 0 1 22 4Z" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M26 4Q27 12 34 13 27 14 26 22 25 14 18 13 25 12 26 4M14 17l1.4 3.6L19 22l-3.6 1.4L14 27l-1.4-3.6L9 22l3.6-1.4Z" fill="currentColor" />
           </svg>
           <span>{% translate "Celestial Insight" %}</span>
         </a>
         <div class="actions">
-          <button type="button" class="sound-toggle" aria-pressed="false" hidden
+          <button type="button"
+                  class="sound-toggle"
+                  aria-pressed="false"
+                  hidden
                   aria-label="{% translate 'Sound effects' %}"
-                  data-enable="{% translate 'Turn sound on' %}" data-disable="{% translate 'Mute sound' %}">
+                  data-enable="{% translate 'Turn sound on' %}"
+                  data-disable="{% translate 'Mute sound' %}">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-              <path class="silent" d="m16 10 5 5m0-5-5 5"/>
-              <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+              <path d="M3 9h4l5-4v14l-5-4H3Z" />
+              <path class="silent" d="m16 10 5 5m0-5-5 5" />
+              <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
             </svg>
           </button>
           {% if request.resolver_match.url_name == 'history' %}
-            <a class="nav-link" href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">{% translate "New reading" %}</a>
+            <a class="nav-link"
+               href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">{% translate "New reading" %}</a>
           {% else %}
-            <a class="nav-link" href="{% url 'tarot:history' %}?locale={{ LANGUAGE_CODE }}" aria-label="{% translate 'My readings' %}" title="{% translate 'My readings' %}">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14q5-2 10 1 5-3 10-1V5q-6-1.5-10 1v14"/></svg>
+            <a class="nav-link"
+               href="{% url 'tarot:history' %}?locale={{ LANGUAGE_CODE }}"
+               aria-label="{% translate 'My readings' %}"
+               title="{% translate 'My readings' %}">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6C9 4 6 4 2 5v14q5-2 10 1 5-3 10-1V5q-6-1.5-10 1v14" />
+              </svg>
               <span>{% translate "My readings" %}</span>
             </a>
           {% endif %}
@@ -53,7 +69,9 @@
       </nav>
     </header>
     <main class="shell">
-      <p hidden id="network-error" role="alert">{% translate "Connection interrupted. Check My readings before trying again." %}</p>
+      <p hidden id="network-error" role="alert">
+        {% translate "Connection interrupted. Check My readings before trying again." %}
+      </p>
       {% block content %}{% endblock %}
     </main>
   </body>

@@ -1,6 +1,9 @@
 {% load i18n deck %}
+
 <details class="ai-privacy">
   <summary>{% translate "AI & privacy" %}</summary>
   {% ai_provider as provider %}
-  <p>{% blocktranslate %}For a personal reading, we share your question and drawn cards with {{ provider }}. The interpretation is AI-generated.{% endblocktranslate %}</p>
+  <p>
+    {% blocktranslate %}For a personal reading, we share your question and drawn cards with {{ provider }}. The interpretation is AI-generated.{% endblocktranslate %}
+  </p>
 </details>
