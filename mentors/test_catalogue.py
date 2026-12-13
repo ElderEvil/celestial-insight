@@ -39,7 +39,7 @@ def test_seed_demo_activation_matches_fixture():
 
 @pytest.mark.django_db
 def test_seed_demo_loads_curated_mentor_catalogue_idempotently():
-    expected_mentor_count = 7
+    expected_mentor_count = 6
     call_command("seed_demo", verbosity=0)
     first_count = Mentor.objects.filter(is_active=True).count()
     call_command("seed_demo", verbosity=0)

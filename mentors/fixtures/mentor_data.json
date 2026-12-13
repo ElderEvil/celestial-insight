@@ -57,7 +57,7 @@
       "visual_description": "A pink and mint jacket, bubblegum ponytail, and a tarot deck with candy-crystal motifs.",
       "managed_image_path": "mentors/lollykiddie.jpg",
       "content_source": "celestial-neutral/src/data/mentors.py and assets/mentors/lollykiddie.jpg; curated 2026-09-15",
-      "is_active": true,
+      "is_active": false,
       "created_at": "2026-09-15T00:00:00Z",
       "updated_at": "2026-09-15T00:00:00Z"
     }

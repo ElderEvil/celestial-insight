@@ -6,7 +6,7 @@ Original release checks verified on 2026-10-30. See [production operations](../d
 
 - [x] Apply every Django migration to a new SQLite database.
 - [x] Run `uv run python manage.py seed_demo` twice.
-- [x] Confirm both runs leave 5 suits, 78 cards, 7 mentor rows, and 7 active curated mentors.
+- [x] Confirm both runs leave 5 suits, 78 cards, 7 mentor rows, and 6 active curated mentors.
 - [x] Confirm both runs leave all 78 cards with non-empty English and Ukrainian description, upright meaning,
       reversed meaning and keywords, and that the second run reports `0 filled`.
 - [x] Confirm the spread catalogue defines 10 spreads and exactly 5 are active.

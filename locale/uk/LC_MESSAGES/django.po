@@ -109,8 +109,8 @@ msgid "Your cards are saved. Interpretation is pending."
 msgstr "Ваші карти збережено. Тлумачення очікує на виконання."
 
 #: tarot/templates/tarot/partials/reading.html
-msgid "Generate interpretation"
-msgstr "Створити тлумачення"
+msgid "Ask my guide"
+msgstr "Запитати наставника"
 
 #: tarot/templates/tarot/partials/reading.html
 msgid "This reading belongs to this browser session. You can attach it after signing in later."
@@ -317,9 +317,6 @@ msgstr "Денний ліміт спроб тлумачення для гост�
 msgid "Your account gets %(account_limit)s AI attempts each day."
 msgstr "Денний ліміт спроб тлумачення для вашого облікового запису — %(account_limit)s."
 
-msgid "Your question is saved and shared with %(provider)s for interpretation."
-msgstr "Ваше запитання буде збережено й надіслано до %(provider)s для тлумачення."
-
 msgid "Guest readings stay accessible in this browser until your session expires."
 msgstr "Гостьові читання доступні в цьому браузері до завершення сесії."
 
@@ -349,9 +346,6 @@ msgstr "Лише значення карт"
 
 msgid "Drawing cards…"
 msgstr "Витягуємо карти…"
-
-msgid "Your question is saved. You can ask for an AI interpretation later."
-msgstr "Запитання буде збережено. Тлумачення від ШІ можна отримати пізніше."
 
 msgid "What is on your mind?"
 msgstr "Що вас хвилює?"
@@ -394,9 +388,6 @@ msgstr "Спроби для цього розкладу вичерпано."
 
 msgid "Your interpretation is in progress. Refresh in a moment to see it."
 msgstr "Тлумачення готується. Оновіть сторінку за мить."
-
-msgid "Read each card below or send your question and cards to %(provider)s for a personal interpretation."
-msgstr "Перегляньте значення карт нижче або надішліть запитання та карти до %(provider)s для особистого тлумачення."
 
 msgid "Check progress"
 msgstr "Перевірити стан"
@@ -565,3 +556,30 @@ msgstr "Увімкнути звук"
 
 msgid "Mute sound"
 msgstr "Вимкнути звук"
+
+msgid "What catches your eye first? Let’s explore how it connects to your question."
+msgstr "Що насамперед привертає вашу увагу? Розгляньмо, як це пов’язано з вашим запитанням."
+
+msgid "Take a breath. We can sit with the cards for a moment and see what feels familiar."
+msgstr "Зробіть вдих. Побудьмо трохи з картами й погляньмо, що в них здається знайомим."
+
+msgid "Look for a pattern in the symbols. I can help you trace it back to your question."
+msgstr "Спробуйте помітити закономірність у символах. Я допоможу простежити її зв’язок із вашим запитанням."
+
+msgid "What memory stirs as you look at the cards? We can linger there together."
+msgstr "Який спогад оживає, коли ви дивитеся на карти? Можемо на мить зупинитися на ньому разом."
+
+msgid "A familiar symbol can look different in a new light. Shall we look again together?"
+msgstr "У новому світлі знайомий символ може змінитися. Поглянемо на нього ще раз разом?"
+
+msgid "Let the waters settle. What do you see beneath the surface of your question?"
+msgstr "Дайте воді заспокоїтися. Що ви бачите в глибині свого запитання?"
+
+msgid "AI & privacy"
+msgstr "ШІ та приватність"
+
+msgid "For a personal reading, we share your question and drawn cards with %(provider)s. The interpretation is AI-generated."
+msgstr "Для особистого читання ми передаємо ваше запитання та витягнуті карти до %(provider)s. Тлумачення створює ШІ."
+
+msgid "Your question and cards will be saved."
+msgstr "Ваше запитання й карти буде збережено."

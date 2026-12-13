@@ -12,11 +12,11 @@
     {% endif %}
     {% for reading in page %}
       <a class="panel entry" href="{% url 'tarot:reading-detail' reading.id %}">
-        {% include "tarot/partials/portrait.html" with mentor=reading.mentor %}
+        {% if reading.mentor.is_active %}{% include "tarot/partials/portrait.html" with mentor=reading.mentor %}{% endif %}
         <div>
           <small>{{ reading.date|date:"DATE_FORMAT" }} · {{ reading.get_reading_type_display }}</small>
           <strong>{{ reading.question|truncatechars:140 }}</strong>
-          <span>{{ reading.mentor.localized_display_name|short_name }} · {% if reading.interpretation_status == 'completed' %}{% translate "Interpreted" %}{% else %}{% translate "Cards saved" %}{% endif %}</span>
+          <span>{% if reading.mentor.is_active %}{{ reading.mentor.localized_display_name|short_name }} · {% endif %}{% if reading.interpretation_status == 'completed' %}{% translate "Interpreted" %}{% else %}{% translate "Cards saved" %}{% endif %}</span>
         </div>
       </a>
     {% empty %}

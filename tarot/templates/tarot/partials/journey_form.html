@@ -106,9 +106,9 @@
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg>
       <span>{% translate "Draw cards" %}</span><span class="busy">{% translate "Drawing cards…" %}</span>
     </button>
-    <small class="privacy">
-      <span>{% ai_provider as provider %}{% blocktranslate %}Your question is saved and shared with {{ provider }} for interpretation.{% endblocktranslate %}</span>
-      <span>{% translate "Your question is saved. You can ask for an AI interpretation later." %}</span>
-    </small>
+    <div class="privacy">
+      <span>{% translate "Your question and cards will be saved." %}</span>
+      {% include "tarot/partials/ai_privacy.html" %}
+    </div>
   </form>
 </div>

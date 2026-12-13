@@ -439,9 +439,6 @@ legend {
     background 0.2s,
     border-color 0.2s;
 }
-.mentor-card:nth-child(3):not([hidden]) ~ .mentor-card {
-  flex-basis: 42%;
-}
 .portrait {
   display: block;
   position: relative;
@@ -465,11 +462,6 @@ legend {
 /* Each focal point is relative to the original portrait, independent of avatar size. */
 .portrait:has(source) img {
   height: auto;
-}
-[data-portrait="mentors/lollykiddie.jpg"] {
-  --zoom: 148%;
-  --x: -47%;
-  --y: -26.5%;
 }
 [data-portrait="mentors/milo.jpg"] {
   --zoom: 216%;
@@ -604,14 +596,30 @@ legend {
   text-align: center;
   margin-top: -0.45rem;
   text-wrap: balance;
+  color: var(--muted);
 }
-.privacy span:last-child,
-.journey-form:has(.mode :checked) .privacy span:first-child,
+.ai-privacy {
+  margin-top: 0.35rem;
+}
+.ai-privacy summary {
+  color: var(--accent);
+  font-size: 0.8rem;
+  min-height: 1.6rem;
+}
+.privacy summary {
+  justify-content: center;
+}
+.ai-privacy p,
+.reading-status .ai-privacy p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.journey-form:has(.mode :checked) .privacy .ai-privacy,
 .busy,
 .htmx-request button:disabled span:not(.busy) {
   display: none;
 }
-.journey-form:has(.mode :checked) .privacy span:last-child,
 .htmx-request button:disabled .busy {
   display: inline;
 }

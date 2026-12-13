@@ -152,3 +152,19 @@ def reflection(role: str):
 @register.simple_tag
 def ai_provider() -> str:
     return _("OpenAI via OpenRouter") if settings.TAROT_OPENROUTER_API_KEY else "OpenAI"
+
+
+GUIDE_INVITATIONS = {
+    "neutral-reader": _("What catches your eye first? Let’s explore how it connects to your question."),
+    "milo-starwhisk": _("Take a breath. We can sit with the cards for a moment and see what feels familiar."),
+    "vespera-glint": _("Look for a pattern in the symbols. I can help you trace it back to your question."),
+    "sister-morrow": _("What memory stirs as you look at the cards? We can linger there together."),
+    "elaria-nightglass": _("A familiar symbol can look different in a new light. Shall we look again together?"),
+    "brother-thalos": _("Let the waters settle. What do you see beneath the surface of your question?"),
+}
+
+
+@register.filter
+def guide_invitation(mentor):
+    slug = mentor.slug if mentor and mentor.is_active else None
+    return GUIDE_INVITATIONS.get(slug, GUIDE_INVITATIONS["neutral-reader"])

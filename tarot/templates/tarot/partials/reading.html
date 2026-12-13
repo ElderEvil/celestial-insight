@@ -9,7 +9,7 @@
   </div>
   <header class="reading-header">
     <div class="byline">
-      {% if reading.mentor %}{% include "tarot/partials/portrait.html" with mentor=reading.mentor %}{{ reading.mentor.localized_display_name|short_name }} · {% endif %}
+      {% if reading.mentor.is_active %}{% include "tarot/partials/portrait.html" with mentor=reading.mentor %}{{ reading.mentor.localized_display_name|short_name }} · {% endif %}
       {{ reading.get_reading_type_display }}
     </div>
     {% if reading.question|length > 160 %}
@@ -37,6 +37,7 @@
         {% else %}
           <p>{% translate "The AI interpretation is unavailable. You can still explore each card below." %}</p>
         {% endif %}
+        {% if reading.attempts < 3 %}{% include "tarot/partials/ai_privacy.html" %}{% endif %}
       </div>
       {% if reading.attempts < 3 %}
         <form method="post" action="{% url 'tarot:reading-retry' reading.id %}" hx-post="{% url 'tarot:reading-retry' reading.id %}" hx-target="#journey-region" hx-swap="outerHTML" hx-disabled-elt="find button">
@@ -52,11 +53,14 @@
       {% elif reading.started_at %}
         <p>{% translate "Your interpretation is in progress. Refresh in a moment to see it." %}</p>
       {% else %}
-        <p>{% ai_provider as provider %}{% blocktranslate %}Read each card below or send your question and cards to {{ provider }} for a personal interpretation.{% endblocktranslate %}</p>
+        <div>
+          <p>{{ reading.mentor|guide_invitation }}</p>
+          {% include "tarot/partials/ai_privacy.html" %}
+        </div>
       {% endif %}
       <form method="post" action="{% url 'tarot:reading-interpret' reading.id %}" hx-post="{% url 'tarot:reading-interpret' reading.id %}" {% if auto_interpret %}hx-trigger="load"{% endif %} hx-target="#journey-region" hx-swap="outerHTML" hx-disabled-elt="find button">
         {% csrf_token %}
-        <button class="secondary"><span>{% if reading.started_at %}{% translate "Check progress" %}{% else %}{% translate "Generate interpretation" %}{% endif %}</span><span class="busy">{% translate "Interpreting…" %}</span></button>
+        <button class="secondary"><span>{% if reading.started_at %}{% translate "Check progress" %}{% else %}{% translate "Ask my guide" %}{% endif %}</span><span class="busy">{% translate "Interpreting…" %}</span></button>
       </form>
     {% endif %}
   </section>

@@ -1,7 +1,7 @@
 """Whole-catalogue integrity checks for the tarot content set.
 
 These tests are the single place that proves the invariants the harvest relies on:
-every mentor row is complete in both locales with a real local portrait, all seven
+every mentor row is complete in both locales with a real local portrait, six
 curated guides are active, every spread has ordered unique roles, and every content
 module only references things that exist.
 """
@@ -28,7 +28,6 @@ STATIC_ROOT = Path(__file__).resolve().parents[1] / "static"
 CURATED_MENTOR_SLUGS = {
     "neutral-reader",
     "milo-starwhisk",
-    "lolly-kiddie",
     "vespera-glint",
     "sister-morrow",
     "elaria-nightglass",
@@ -104,7 +103,6 @@ def test_fixture_slugs_are_unique_and_non_empty(fixture_rows):
 def test_exactly_the_curated_mentors_are_active_in_the_fixture(fixture_rows):
     active = {row["fields"]["slug"] for row in fixture_rows if row["fields"]["is_active"]}
     assert active == CURATED_MENTOR_SLUGS
-    assert len(active) == EXPECTED_MENTOR_COUNT
 
 
 @pytest.mark.parametrize("field", REQUIRED_MENTOR_TEXT_FIELDS)

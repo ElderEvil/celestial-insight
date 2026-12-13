@@ -200,7 +200,7 @@ def test_meanings_only_draw_never_auto_sends_question(client, journey_catalogue)
     reading = Reading.objects.get()
     for page in (response, client.get(response["HX-Push-Url"])):
         assert b'hx-trigger="load"' not in page.content
-        assert b"Generate interpretation" in page.content
+        assert b"Ask my guide" in page.content
         assert b"What past experience" in page.content
     assert reading.attempts == 0
     assert client.get("/").context["form"]["cards_only"].value() is True
@@ -259,11 +259,11 @@ def test_long_question_and_large_draw_have_navigation(client, journey_catalogue)
 @pytest.mark.django_db
 def test_expanded_catalogue_preserves_default_and_chosen_portrait(client):
     call_command("seed_demo", verbosity=0)
-    default = Mentor.objects.get(slug="lolly-kiddie")
+    default = Mentor.objects.get(slug="neutral-reader")
     chosen = Mentor.objects.get(slug="vespera-glint")
     page = client.get("/")
     assert f'name="mentor" value="{default.pk}" checked' in page.content.decode()
-    assert b"All guides (7)" in page.content
+    assert b"All guides (6)" in page.content
 
     invalid = client.post("/", journey_payload(chosen, question=""))
     assert f'name="mentor" value="{chosen.pk}" checked' in invalid.content.decode()
@@ -291,3 +291,44 @@ def test_provider_notice_matches_route(client, settings):
     settings.TAROT_OPENROUTER_API_KEY = ""
     assert reading_model("gpt-4-turbo").model_name == "gpt-4-turbo"
     assert b"OpenRouter" not in client.get("/").content
+
+
+@pytest.mark.django_db
+def test_retired_guide_is_hidden_without_losing_saved_readings(client):
+    call_command("seed_demo", verbosity=0)
+    retired = Mentor.objects.get(slug="lolly-kiddie")
+    assert not retired.is_active
+    assert client.get(f"/api/mentors/{retired.slug}").status_code == HTTPStatus.NOT_FOUND
+    assert client.post("/", journey_payload(retired)).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    session = client.session
+    session[ANONYMOUS_OWNER_SESSION_KEY] = "guest"
+    session.save()
+    reading = baker.make(
+        Reading, mentor=retired, user=None, anonymous_owner_key="guest", question="What was I learning?", locale="en"
+    )
+    for url in ["/", "/?locale=uk", "/api/mentors/", "/readings/", f"/readings/{reading.pk}/"]:
+        page = client.get(url)
+        assert page.status_code == HTTPStatus.OK
+        content = page.content.decode()
+        assert "lolly" not in content.lower()
+        assert "Лоллі" not in content
+        if url.startswith("/readings/"):
+            assert reading.question in content
+
+
+@pytest.mark.django_db
+def test_guide_invitation_keeps_provider_in_privacy_details(client, settings):
+    from bs4 import BeautifulSoup
+
+    settings.TAROT_OPENROUTER_API_KEY = "test-placeholder"
+    call_command("seed_demo", verbosity=0)
+    guide = Mentor.objects.get(slug="milo-starwhisk")
+    for locale, greeting in [("en", "Take a breath."), ("uk", "Зробіть вдих.")]:
+        response = client.post("/", journey_payload(guide, locale=locale, cards_only="on"))
+        page = BeautifulSoup(client.get(response.url).content, "html.parser")
+        panel = page.select_one(".reading-status")
+        note = panel.select_one("details.ai-privacy").extract()
+        assert not note.has_attr("open")
+        assert "OpenRouter" in note.text
+        assert "OpenAI" not in panel.text
+        assert greeting in panel.text
