@@ -92,6 +92,7 @@ def test_htmx_creation_returns_only_journey_region(client, journey_catalogue):
     assert response.status_code == HTTPStatus.CREATED
     assert b'id="journey-region"' in response.content
     assert b"<html" not in response.content
+    assert response.content.count(b'class="card-art"') == Reading.objects.get().cards.count()
     assert b"Interpretation is pending" in response.content
     assert b'hx-trigger="load"' in response.content
 
@@ -272,6 +273,8 @@ def test_expanded_catalogue_preserves_default_and_chosen_portrait(client):
     assert Reading.objects.get().mentor_id == chosen.pk
     for url in (response.url, "/readings/?locale=uk"):
         content = client.get(url).content.decode()
+        assert ('class="guide-portrait"' in content) == (url == response.url)
+        assert ('media="(max-resolution: 1dppx)"' in content) == (url == response.url)
         assert 'data-portrait="mentors/vespera.jpg"' in content
         assert "/static/mentors/vespera.webp" in content
         assert "Веспера Глінт" in content

@@ -2,7 +2,7 @@
 {% if mentor.managed_image_path %}
   <picture class="portrait" data-portrait="{{ mentor.managed_image_path }}">
     {% with thumb=mentor.managed_image_path|thumbnail %}
-      {% if thumb %}<source srcset="{% static thumb %}" type="image/webp">{% endif %}
+      {% if thumb %}<source{% if large %} media="(max-resolution: 1dppx)"{% endif %} srcset="{% static thumb %}" type="image/webp">{% endif %}
     {% endwith %}
     <img src="{% static mentor.managed_image_path %}" alt="" width="44" height="44">
   </picture>

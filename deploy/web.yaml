@@ -44,7 +44,7 @@ spec:
       initContainers:
         - &runtime
           name: migrate
-          image: 127.0.0.1:15230/celestial@sha256:44307e3930c71d1ac9d31c368fdf5abc302d0cd612b5e1f6789b80e4b3e575fb
+          image: 127.0.0.1:15230/celestial@sha256:0012820fbdda6888ea7579a6429cf465f23ab367ce36ac91c8202a3b5d2a4e88
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

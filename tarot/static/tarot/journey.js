@@ -48,6 +48,47 @@ function prepareForm() {
   };
 }
 
+// The interpretation replaces the article. Keep only unseen positions across that swap.
+const unseenCards = new Set();
+let revealObserver;
+
+function revealCards(reading, freshDraw) {
+  revealObserver?.disconnect();
+  if (!window.IntersectionObserver || !matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    unseenCards.clear();
+    return;
+  }
+
+  const tiles = reading.querySelectorAll(".card-tile");
+  if (freshDraw) {
+    unseenCards.clear();
+    tiles.forEach((tile) => unseenCards.add(tile.id));
+  }
+  if (!unseenCards.size) return;
+
+  revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      let delay = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !entry.target.isConnected) continue;
+        const tile = entry.target.closest(".card-tile");
+        observer.unobserve(entry.target);
+        unseenCards.delete(tile.id);
+        // HTMX restores the inline style of the matched tile ID while settling.
+        for (const child of tile.children) child.style.setProperty("--delay", delay + "ms");
+        tile.dataset.reveal = "turn";
+        delay += 145;
+      }
+    },
+    { rootMargin: "0px 0px -44px" },
+  );
+  for (const tile of tiles) {
+    if (!unseenCards.has(tile.id)) continue;
+    tile.dataset.reveal = "waiting";
+    revealObserver.observe(tile.querySelector(".card-art"));
+  }
+}
+
 function showNetworkError() {
   const warning = document.querySelector("#network-error");
   warning.hidden = false;
@@ -70,6 +111,7 @@ document.addEventListener("htmx:afterSwap", (event) => {
   prepareForm();
   const reading = document.querySelector("article.reading");
   if (reading) {
+    revealCards(reading, event.detail.xhr.status === 201);
     document.title = reading.dataset.title;
     document.querySelector(".language")?.remove();
     if (event.detail.xhr.status === 201) {
