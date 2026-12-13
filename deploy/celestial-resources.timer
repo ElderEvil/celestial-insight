@@ -1,0 +1,9 @@
+[Unit]
+Description=Sample Celestial resources every five minutes
+
+[Timer]
+OnStartupSec=90s
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

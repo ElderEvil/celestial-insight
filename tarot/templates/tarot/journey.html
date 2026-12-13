@@ -4,7 +4,7 @@
 
 {% block title %}
   {% translate "Begin a reading · Celestial Insight" %}
-{% endblock %}
+{% endblock title %}
 {% block topbar_actions %}
   <a class="language"
      rel="alternate"
@@ -21,7 +21,7 @@
       УКР
     {% endif %}
   </a>
-{% endblock %}
+{% endblock topbar_actions %}
 {% block content %}
   {% include "tarot/partials/journey_form.html" %}
-{% endblock %}
+{% endblock content %}

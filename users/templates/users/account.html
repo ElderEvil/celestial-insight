@@ -4,7 +4,7 @@
 
 {% block title %}
   {% translate "Account" %} · Celestial Insight
-{% endblock %}
+{% endblock title %}
 {% block content %}
   <section class="history account panel">
     {% if register %}
@@ -82,4 +82,4 @@
       <a href="{% url 'register' %}?locale={{ LANGUAGE_CODE }}">{% translate "Create a free account" %}</a>
     {% endif %}
   </section>
-{% endblock %}
+{% endblock content %}

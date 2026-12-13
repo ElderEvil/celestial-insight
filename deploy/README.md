@@ -7,24 +7,43 @@ its selectors and the Uvicorn trusted proxy range in sync with the cluster.
 
 ## Release
 
-Run `uv run --frozen pytest` and `uv run --frozen ruff check` first. Compile changed translations with
-`uv run python manage.py compilemessages`. Run `deploy/publish.sh` on the workstation with Podman and
-the existing SSH alias. It builds the current working tree, pushes through an SSH tunnel, updates
-the image digest in `web.yaml`, and runs `rollout.sh` on the server. Record the new digest in Git.
-The script only applies the web deployment and its network policy. Apply changes to the other
-manifests separately using `kubectl -n default apply -f <file>` on the node.
+The CI workflow runs on PRs, master pushes, manual runs and weekly. The two required jobs are
+`checks` and `image`. The latter builds once and exercises that container against a temporary SQLite
+database with Chromium. Successful master pushes and manual master runs export the image for
+five days. PR jobs have no access to Hetzner, private credentials or the registry.
 
-The rollout prefetches the image, takes a verified snapshot, and replaces the sole replica. Expect
-a brief interruption while the migrations and readiness checks complete. SQLite lives at
+To approve a production release, check out the reviewed master commit on the workstation with
+GitHub CLI, Podman and the existing SSH alias. Inspect its CI run and changes, then run
+`bash deploy/publish.sh FULL_MASTER_SHA` with its full 40-character SHA. If the artifact expired,
+run `gh workflow run ci.yml --ref master` and wait for CI to finish. The command checks current
+master and CI, verifies the image revision, pushes it via the loopback registry tunnel and renders
+`web.yaml.in` with the registry digest outside the checkout. Only the web deployment and network
+policy are applied. Other manifests require separate changes on the node.
+
+The server keeps the rendered manifest under
+`~/.local/share/celestial-ops/releases/<sha>-<run>/`. A lock prevents overlapping rollouts.
+The rollout prefetches the image, takes a verified snapshot, and replaces the sole replica.
+Expect a brief interruption during migrations and readiness checks. SQLite lives at
 `/data/db.sqlite3` on the `celestial-data` claim. Keep one writer and the Recreate strategy.
 The current volume has reclaim policy Retain. The init container rejects an empty database.
 Startup never loads fixtures or creates a superuser.
 
-For a compatible rollback use `kubectl -n default rollout history deployment/celestial-web`, then
-`kubectl -n default rollout undo deployment/celestial-web --to-revision=<revision>`. Check schema
-compatibility first. Keep the target digest in the local registry and update the manifest to match.
-Verify `/health/` and `/ready/` return 204, the journey renders, and a request to the old domain
-redirects to the new one. A healthy startup includes a successful Django deployment check.
+After the public health, readiness and home checks pass, the server records the active release
+in `releases/current` and appends its digest to `releases/history.log`. For a compatible rollback,
+review the database migrations first. Run `bash ~/.local/share/celestial-ops/releases/<previous-release>/rollout.sh`
+on the host to take another backup and reapply the previous manifest. If no web pod can run to
+create a new backup, verify the pre-release snapshot and schema compatibility before using
+`kubectl -n default rollout undo deployment/celestial-web`. Check both endpoints and reconcile the
+saved manifest with the recovered deployment. Never roll back the database automatically.
+
+## Monitoring
+
+GitHub probes the public health and readiness endpoints twice hourly. Failed probes appear as
+failed Actions runs. On Hetzner, install `resource-check.sh` under `~/.local/share/celestial-ops/`
+and both `celestial-resources.*` units under `~/.config/systemd/user/`. Run `systemctl --user daemon-reload`
+and `systemctl --user enable --now celestial-resources.timer`. Inspect samples with
+`journalctl --user -u celestial-resources.service`. The service reports failures locally for missing
+metrics, CPU at 800m, memory at 410 MiB or disk use at 85%. These thresholds do not restart the app.
 
 ## Node configuration
 

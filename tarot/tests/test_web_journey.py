@@ -1,6 +1,7 @@
 from http import HTTPStatus
 
 import pytest
+from bs4 import BeautifulSoup
 from django.core.management import call_command
 from model_bakery import baker
 
@@ -13,6 +14,12 @@ from tarot.views import ANONYMOUS_OWNER_SESSION_KEY
 def journey_catalogue(db):
     baker.make("tarot.Card", _quantity=12)
     return baker.make("mentors.Mentor", name="Aster", is_active=True)
+
+
+def selected_mentor(response):
+    page = BeautifulSoup(response.content, "html.parser")
+    [checked] = page.select('input[name="mentor"][checked]')
+    return int(checked["value"])
 
 
 def journey_payload(mentor, **overrides):
@@ -239,7 +246,7 @@ def test_validation_retains_ukrainian_choices_and_privacy_mode(client, journey_c
     )
     assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert "Будь ласка, введіть запитання" in response.content.decode()
-    assert b'name="cards_only" checked' in response.content
+    assert BeautifulSoup(response.content, "html.parser").select_one('input[name="cards_only"][checked]')
     assert b'value="serious" selected' in response.content
     assert not Reading.objects.exists()
 
@@ -263,11 +270,11 @@ def test_expanded_catalogue_preserves_default_and_chosen_portrait(client):
     default = Mentor.objects.get(slug="neutral-reader")
     chosen = Mentor.objects.get(slug="vespera-glint")
     page = client.get("/")
-    assert f'name="mentor" value="{default.pk}" checked' in page.content.decode()
+    assert selected_mentor(page) == default.pk
     assert b"All guides (6)" in page.content
 
     invalid = client.post("/", journey_payload(chosen, question=""))
-    assert f'name="mentor" value="{chosen.pk}" checked' in invalid.content.decode()
+    assert selected_mentor(invalid) == chosen.pk
 
     response = client.post("/", journey_payload(chosen, cards_only="on", locale="uk"))
     assert Reading.objects.get().mentor_id == chosen.pk
@@ -321,8 +328,6 @@ def test_retired_guide_is_hidden_without_losing_saved_readings(client):
 
 @pytest.mark.django_db
 def test_guide_invitation_keeps_provider_in_privacy_details(client, settings):
-    from bs4 import BeautifulSoup
-
     settings.TAROT_OPENROUTER_API_KEY = "test-placeholder"
     call_command("seed_demo", verbosity=0)
     guide = Mentor.objects.get(slug="milo-starwhisk")
@@ -343,14 +348,14 @@ def test_history_restore_remembers_only_an_active_guide(client):
     guide = Mentor.objects.get(slug="milo-starwhisk")
     client.post("/", journey_payload(guide, cards_only="on"))
     page = client.get("/?locale=en", HTTP_HX_HISTORY_RESTORE_REQUEST="true")
-    assert f'name="mentor" value="{guide.pk}" checked' in page.content.decode()
+    assert selected_mentor(page) == guide.pk
     assert b"What should I notice this week?" not in page.content
 
     guide.is_active = False
     guide.save(update_fields=["is_active"])
     default = Mentor.objects.get(slug="neutral-reader")
     page = client.get("/?locale=en", HTTP_HX_HISTORY_RESTORE_REQUEST="true")
-    assert f'name="mentor" value="{default.pk}" checked' in page.content.decode()
+    assert selected_mentor(page) == default.pk
     assert b"milo-starwhisk" not in page.content
 
 

@@ -10,7 +10,7 @@
     <title>
       {% block title %}
         {% translate "Celestial Insight" %}
-      {% endblock %}
+      {% endblock title %}
     </title>
     <link rel="stylesheet" href="{% static 'tarot/journey.css' %}?v=13" />
     <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
@@ -56,7 +56,8 @@
               <span>{% translate "My readings" %}</span>
             </a>
           {% endif %}
-          {% block topbar_actions %}{% endblock %}
+          {% block topbar_actions %}
+          {% endblock topbar_actions %}
           {% if request.user.is_authenticated %}
             <form action="{% url 'sign-out' %}" method="post">
               {% csrf_token %}
@@ -72,7 +73,8 @@
       <p hidden id="network-error" role="alert">
         {% translate "Connection interrupted. Check My readings before trying again." %}
       </p>
-      {% block content %}{% endblock %}
+      {% block content %}
+      {% endblock content %}
     </main>
   </body>
 </html>
