@@ -80,3 +80,12 @@ failures and account registrations. Counts are events, not unique people.
 The internal credit ledger accepts idempotent signed adjustments from trusted code only.
 There is no public checkout or credit spending. Web accounts use username and password.
 Email recovery and the Telegram channel remain disabled.
+
+## Optional spread matching
+
+Set TAROT_JEV_API_KEY in celestial-runtime and restart the deployment to enable TypeSafe Jev.
+With this key absent, the consent checkbox stays hidden. Jev receives only the question on a
+valid, opted-in recommended spread with interpretation enabled. Manual spreads and card-only
+draws bypass Jev. A four-second timeout, confidence below 0.75, an unknown spread, or a provider
+error keeps the local suggestion. Separate daily buckets use ACCOUNT_AI_LIMIT per network and
+SITE_AI_LIMIT across the site. Remove the key and restart to disable matching.

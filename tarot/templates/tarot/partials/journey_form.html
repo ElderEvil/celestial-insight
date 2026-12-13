@@ -47,6 +47,12 @@
       {{ form.reading_type.errors }}
       {{ form.suggestions|json_script:"spread-suggestions" }}
       {{ form.spread_hints|json_script:"spread-hints" }}
+      {% if jev_enabled %}
+        <label class="jev-option">
+          {{ form.use_jev }}
+          <span>{% translate "Send my question to TypeSafe Jev to choose a spread" %}</span>
+        </label>
+      {% endif %}
       <small id="suggestion" aria-live="polite"></small>
     </div>
     <fieldset>

@@ -21,9 +21,12 @@ function prepareForm() {
   }
   const update = () => {
     const auto = spread.value === "suggest";
+    const match = form.elements.use_jev;
+    if (match && (!auto || form.elements.cards_only.checked)) match.checked = false;
     const key = auto ? suggestions[intent.value + ":" + theme.value]?.[0] : spread.value;
     const label = Array.from(spread.options).find((option) => option.value === key)?.text;
     form.querySelector("#suggestion").textContent = (auto && label ? label + " · " : "") + (hints[key] || "");
+    if (match?.checked) form.querySelector("#suggestion").textContent = hints.jev;
     form.querySelectorAll("[data-guide]").forEach((bio) => {
       bio.hidden = form.elements.mentor.value !== bio.dataset.guide;
     });

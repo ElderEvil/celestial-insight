@@ -19,6 +19,7 @@ from tarot.services.activity import count_event
 from tarot.services.draw_service import persist_draw
 from tarot.services.interpretation_service import generate_interpretation, retry_interpretation
 from tarot.services.limits import LIMIT_MESSAGE, LimitReachedError, network_key, reserve
+from tarot.services.spread_match import match_spread
 
 ANONYMOUS_OWNER_SESSION_KEY = "tarot_anonymous_owner_key"
 
@@ -44,6 +45,7 @@ def journey_context(form: ReadingJourneyForm, locale: str) -> dict:
         "daily_limit": settings.ANONYMOUS_AI_LIMIT,
         "account_limit": settings.ACCOUNT_AI_LIMIT,
         "form": form,
+        "jev_enabled": bool(settings.TAROT_JEV_API_KEY),
         "locale": locale,
         "mentors": form.fields["mentor"].queryset,
     }
@@ -107,6 +109,10 @@ def reading_journey(request):
     request.session["cards_only"] = form.cleaned_data["cards_only"]
     owner_key = get_anonymous_owner_key(request)
     try:
+        if form.cleaned_data["use_jev"]:
+            form.cleaned_data["reading_type"] = match_spread(
+                form.cleaned_data["question"], form.cleaned_data["reading_type"], network_key(request)
+            )
         reading = create_draw(request, form, owner_key)
     except LimitReachedError:
         form.add_error(None, _("Daily draw limit reached. Please try again tomorrow."))

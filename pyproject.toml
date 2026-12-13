@@ -19,6 +19,7 @@ dependencies = [
     "uvicorn>=0.34.0",
     "beautifulsoup4>=4.12.3",
     "django-ninja-jwt>=5.3.5",
+    "typesafe-sdk>=0.7.1,<0.8",
 ]
 
 [dependency-groups]

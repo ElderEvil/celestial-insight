@@ -496,3 +496,9 @@ msgstr "Згорнути"
 
 msgid "OpenAI via OpenRouter"
 msgstr "OpenAI через OpenRouter"
+
+msgid "Send my question to TypeSafe Jev to choose a spread"
+msgstr "Надіслати моє запитання до TypeSafe Jev для вибору розкладу"
+
+msgid "If Jev is unsure or unavailable, your theme and intent will guide the choice."
+msgstr "Якщо Jev не впевнений у виборі або недоступний, розклад визначать ваші тема й намір."
