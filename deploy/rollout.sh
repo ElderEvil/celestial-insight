@@ -16,7 +16,7 @@ kubectl -n default apply -f web.yaml --dry-run=server
 systemctl --user start celestial-backup.service
 kubectl -n default apply -f web.yaml
 kubectl -n default rollout status deploy/celestial-web --timeout=150s
-base=https://celestial-insight.evillab.tech
+base=https://arcana.evillab.tech
 for path in health ready; do
   code=$(curl --retry 5 --retry-all-errors --retry-delay 2 -fsS --max-time 10 -o /dev/null -w '%{http_code}' "$base/$path/")
   test "$code" = 204

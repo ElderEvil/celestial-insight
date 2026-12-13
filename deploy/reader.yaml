@@ -4,8 +4,8 @@ metadata:
   name: celestial-canonical
 spec:
   redirectRegex:
-    regex: '^https?://celestial-reader\.evillab\.tech(:[0-9]+)?(/.*)?$'
-    replacement: https://celestial-insight.evillab.tech/
+    regex: '^https?://(celestial-reader|tarot)\.evillab\.tech(:[0-9]+)?(/.*)$'
+    replacement: https://arcana.evillab.tech${3}
     permanent: true
 ---
 apiVersion: networking.k8s.io/v1
@@ -23,6 +23,29 @@ spec:
       secretName: celestial-reader-tls
   rules:
     - host: celestial-reader.evillab.tech
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: celestial-insight-service
+                port: {number: 80}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: celestial-tarot
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: default-celestial-canonical@kubernetescrd
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [tarot.evillab.tech]
+      secretName: celestial-arcana-tls
+  rules:
+    - host: tarot.evillab.tech
       http:
         paths:
           - path: /

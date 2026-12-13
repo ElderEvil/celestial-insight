@@ -9,12 +9,19 @@ permissions: {}
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - name: Check public endpoints
         run: |
           for path in health ready; do
             status=$(curl -fsS --retry 3 --retry-all-errors --retry-delay 5 --max-time 10 \
-              -o /dev/null -w '%{http_code}' "https://celestial-insight.evillab.tech/$path/")
+              -o /dev/null -w '%{http_code}' "https://arcana.evillab.tech/$path/")
             test "$status" = 204
+          done
+      - name: Check short and legacy links
+        run: |
+          for host in tarot celestial-insight celestial-reader; do
+            target=$(curl -fsS --retry 3 --retry-all-errors --retry-delay 3 --max-time 8 \
+              -o /dev/null -w '%{redirect_url}' "https://$host.evillab.tech/telegram/?view=history")
+            test "$target" = "https://arcana.evillab.tech/telegram/?view=history"
           done

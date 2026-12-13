@@ -82,6 +82,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "users.telegram.MiniAppMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "celestial_insight.domains.canonical_site",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
