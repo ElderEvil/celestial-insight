@@ -2,26 +2,52 @@ name: CI
 
 on:
   pull_request:
-    branches: ["master"]
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
-      - name: Checkout Code Repository
-        uses: actions/checkout@v4
-      - name: "Set up Python"
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version-file: ".python-version"
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-      - name: Install the project
-        run: uv sync --locked --all-extras --dev
-      - name: Run linter
-        run: uv run ruff check
-      - name: Run tests
-        run: uv run --frozen pytest
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.0"
+      - name: Scan history for secrets
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tgz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz' | sha256sum -c -
+          tar -C /tmp -xzf /tmp/gitleaks.tgz gitleaks
+          /tmp/gitleaks git --redact --log-opts=HEAD .
+      - name: Check translations
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gettext
+          msgfmt --check locale/uk/LC_MESSAGES/django.po -o /tmp/uk.mo
+          cmp /tmp/uk.mo locale/uk/LC_MESSAGES/django.mo
+      - run: uv sync --locked --dev
+      - run: uv run --frozen ruff check
+      - run: uv run --frozen pytest -q
+      - name: Audit installed dependencies
+        run: uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages
       - name: Check migrations and production settings
         env:
           DJANGO_DEBUG: "false"
@@ -31,8 +57,39 @@ jobs:
           TAROT_JOURNEY_ENABLED: "true"
           OPENAI_API_KEY: ci-placeholder
         run: |
-          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          export DJANGO_SECRET_KEY
           uv run --frozen python manage.py makemigrations --check --dry-run
           uv run --frozen python manage.py migrate --noinput
           uv run --frozen python manage.py seed_demo
           uv run --frozen python manage.py check --deploy --fail-level WARNING
+      - name: Validate shell scripts
+        run: for script in deploy/*.sh ci/*.sh; do bash -n "$script"; done
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.0"
+      - name: Build production container
+        run: docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "localhost/celestial:$GITHUB_SHA" .
+      - name: Exercise reading flow on desktop and mobile
+        run: |
+          uvx playwright@1.64.1 install --with-deps chromium --only-shell
+          bash ci/smoke.sh "localhost/celestial:$GITHUB_SHA"
+      - name: Export tested image
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: docker save "localhost/celestial:$GITHUB_SHA" | gzip -1 > "$RUNNER_TEMP/celestial.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        with:
+          name: celestial-${{ github.sha }}
+          path: ${{ runner.temp }}/celestial.tar.gz
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
