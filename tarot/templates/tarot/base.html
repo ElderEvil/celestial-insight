@@ -44,7 +44,7 @@
               <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
             </svg>
           </button>
-          {% if request.resolver_match.url_name == 'history' %}
+          {% if request.resolver_match.url_name == "history" %}
             <a class="nav-link"
                href="{% url 'tarot:journey' %}?locale={{ LANGUAGE_CODE }}">{% translate "New reading" %}</a>
           {% else %}

@@ -19,7 +19,9 @@
     </div>
     <header class="reading-header">
       {% if reading.mentor.is_active and reading.mentor.managed_image_path %}
-        <div class="guide-portrait">{% include "tarot/partials/portrait.html" with mentor=reading.mentor large=True %}</div>
+        <div class="guide-portrait">
+          {% include "tarot/partials/portrait.html" with mentor=reading.mentor large=True %}
+        </div>
       {% endif %}
       <div class="byline">
         {% include "tarot/partials/guide_mark.html" %}
@@ -47,7 +49,7 @@
       {% elif reading.interpretation_status == "failed" %}
         <div>
           <h2>{% translate "Your cards are ready" %}</h2>
-          {% if reading.interpretation_error == 'RateLimitError' and reading.attempts < 3 %}
+          {% if reading.interpretation_error == "RateLimitError" and reading.attempts < 3 %}
             <p>{% translate "The AI service has reached a limit. Explore the card meanings below and try again later." %}</p>
           {% else %}
             <p>{% translate "The AI interpretation is unavailable. You can still explore each card below." %}</p>
