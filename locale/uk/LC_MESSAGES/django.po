@@ -530,6 +530,12 @@ msgstr "Вхід через Google перервано. Спробуйте ще �
 msgid "Continue with Google"
 msgstr "Продовжити з Google"
 
+msgid "Microsoft sign-in was interrupted. Try again or use another method."
+msgstr "Вхід через Microsoft перервано. Спробуйте ще раз або виберіть інший спосіб."
+
+msgid "Continue with Microsoft"
+msgstr "Продовжити з Microsoft"
+
 msgid "Continue with Telegram"
 msgstr "Продовжити з Telegram"
 
