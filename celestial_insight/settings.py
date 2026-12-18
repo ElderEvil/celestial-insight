@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
     "allauth.socialaccount.providers.github",
+    "allauth.socialaccount.providers.microsoft",
     "django_extensions",
     "ninja_extra",
     "ninja_jwt",
@@ -164,6 +165,16 @@ SOCIALACCOUNT_PROVIDERS = {
             "client_id": os.getenv("GOOGLE_CLIENT_ID"),
             "secret": os.getenv("GOOGLE_CLIENT_SECRET"),
             "key": "",
+        },
+    },
+    "microsoft": {
+        "OAUTH_PKCE_ENABLED": True,
+        "SCOPE": ["User.Read", "openid", "profile", "email"],
+        "APP": {
+            "client_id": os.getenv("MICROSOFT_CLIENT_ID"),
+            "secret": os.getenv("MICROSOFT_CLIENT_SECRET"),
+            "key": "",
+            "tenant": "common",
         },
     },
 }

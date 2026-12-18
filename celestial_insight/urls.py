@@ -1,4 +1,5 @@
 from allauth.socialaccount.providers.google.views import oauth2_callback
+from allauth.socialaccount.providers.microsoft.views import oauth2_callback as microsoft_callback
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -30,5 +31,9 @@ urlpatterns = [
 google = settings.SOCIALACCOUNT_PROVIDERS["google"]["APP"]
 if google["client_id"] and google["secret"]:
     urlpatterns.append(path("account/google/login/callback/", oauth2_callback, name="google_callback"))
+
+microsoft = settings.SOCIALACCOUNT_PROVIDERS["microsoft"]["APP"]
+if microsoft["client_id"] and microsoft["secret"]:
+    urlpatterns.append(path("account/microsoft/login/callback/", microsoft_callback, name="microsoft_callback"))
 
 urlpatterns += [path("i18n/", include("django.conf.urls.i18n"))]

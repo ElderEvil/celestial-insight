@@ -37,12 +37,15 @@ def account(request, *, register=False):
     form = RegistrationForm(data) if register else AuthenticationForm(request, data=data)
     telegram = bool(settings.TELEGRAM_CHANNEL_ENABLED and settings.TELEGRAM_WEBHOOK_SECRET)
     google = settings.SOCIALACCOUNT_PROVIDERS["google"]["APP"]
+    microsoft = settings.SOCIALACCOUNT_PROVIDERS["microsoft"]["APP"]
     context = {
         "form": form,
         "register": register,
         "telegram_enabled": telegram,
         "google_enabled": bool(google["client_id"] and google["secret"]),
         "google_error": "google" in request.GET,
+        "microsoft_enabled": bool(microsoft["client_id"] and microsoft["secret"]),
+        "microsoft_error": "microsoft" in request.GET,
     }
     if data is not None:
         try:

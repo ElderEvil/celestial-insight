@@ -1,7 +1,9 @@
+import copy
 from http import HTTPStatus
 from secrets import token_urlsafe
 
 import pytest
+from allauth.socialaccount.providers import registry
 from django.test import Client
 from django.urls import reverse
 from model_bakery import baker
@@ -42,6 +44,29 @@ def test_account_forms_require_csrf():
     client = Client(enforce_csrf_checks=True)
     for route in ("sign-in", "register", "sign-out"):
         assert client.post(reverse(route)).status_code == HTTPStatus.FORBIDDEN
+
+
+@pytest.mark.django_db
+def test_social_providers_render_when_configured(client, settings):
+    providers = copy.deepcopy(settings.SOCIALACCOUNT_PROVIDERS)
+    providers["google"]["APP"].update(client_id="", secret="")
+    providers["microsoft"]["APP"].update(client_id="", secret="")
+    settings.SOCIALACCOUNT_PROVIDERS = providers
+    html = client.get(reverse("sign-in")).content.decode()
+    assert 'value="google"' not in html
+    assert 'value="microsoft"' not in html
+
+    providers["google"]["APP"].update(client_id="google-id")
+    providers["microsoft"]["APP"].update(client_id="microsoft-id")
+    providers["google"]["APP"]["secret"] = "google-secret"  # noqa: S105
+    providers["microsoft"]["APP"]["secret"] = "microsoft-secret"  # noqa: S105
+    html = client.get(reverse("sign-in")).content.decode()
+    assert 'value="google"' in html
+    assert 'value="microsoft"' in html
+    assert 'name="callback_url"' in html
+    assert "microsoft=1" in html
+
+    assert "microsoft" in [provider.id for provider in registry.get_class_list()]
 
 
 @pytest.mark.django_db
