@@ -3,6 +3,7 @@
 
 from django import template
 from django.conf import settings
+from django.utils.html import format_html, format_html_join
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
@@ -78,10 +79,102 @@ RANKS = (
     "Король",
 )
 
+# A pip is (centre x, centre y, scale, rotation) in the 64 by 64 emblem cell.
+# Every pip reuses its suit's original line glyph, scaled down and arranged so
+# the count on the card can be read at a glance.
+Pip = tuple[float, float, float, float]
+
+
+def _grid(rows: tuple[tuple[float, tuple[float, ...]], ...], scale: float) -> tuple[Pip, ...]:
+    return tuple((x, y, scale, 0.0) for y, xs in rows for x in xs)
+
+
+_PAIR = ((15.0, 32.0, 0.46, 0.0), (49.0, 32.0, 0.46, 0.0))
+_CROSSED = ((23.0, 32.0, 0.46, 32.0), (41.0, 32.0, 0.46, -32.0))
+_THREE = _grid(((14.0, (32.0,)), (49.0, (12.0, 52.0))), 0.40)
+_FOUR = _grid(((14.0, (14.0, 50.0)), (50.0, (14.0, 50.0))), 0.38)
+_FIVE = (
+    (11.0, 11.0, 0.33, 0.0),
+    (53.0, 11.0, 0.33, 0.0),
+    (32.0, 32.0, 0.33, 0.0),
+    (11.0, 53.0, 0.33, 0.0),
+    (53.0, 53.0, 0.33, 0.0),
+)
+_SIX = _grid(((16.0, (10.0, 32.0, 54.0)), (48.0, (10.0, 32.0, 54.0))), 0.30)
+# Six around one: a ring of six with the seventh pip at the centre.
+_SEVEN = _grid(((12.08, (20.5, 43.5)), (32.0, (9.0, 32.0, 55.0)), (51.92, (20.5, 43.5))), 0.28)
+_EIGHT = _grid(((9.0, (9.0, 32.0, 55.0)), (32.0, (20.5, 43.5)), (55.0, (9.0, 32.0, 55.0))), 0.27)
+_NINE = _grid(
+    ((8.5, (8.5, 32.0, 55.5)), (32.0, (8.5, 32.0, 55.5)), (55.5, (8.5, 32.0, 55.5))),
+    0.26,
+)
+_TEN_ROWS = _grid(
+    ((8.0, (6.0, 23.33, 40.67, 58.0)), (32.0, (9.0, 32.0, 55.0)), (56.0, (9.0, 32.0, 55.0))),
+    0.23,
+)
+_TEN_ARC = _grid(
+    ((8.0, (9.0, 32.0, 55.0)), (32.0, (6.0, 23.33, 40.67, 58.0)), (56.0, (9.0, 32.0, 55.0))),
+    0.23,
+)
+# Tree of Life: three on each pillar and four on the central axis.
+_TEN_TREE = tuple(
+    (x, y, 0.21, 0.0)
+    for x, ys in ((10.0, (15.0, 33.0, 49.0)), (54.0, (15.0, 33.0, 49.0)), (32.0, (7.0, 25.0, 40.5, 57.0)))
+    for y in ys
+)
+PIP_LAYOUTS: dict[str, dict[int, tuple[Pip, ...]]] = {
+    "swords": {2: _CROSSED, 3: _THREE, 4: _FOUR, 5: _FIVE, 6: _SIX, 7: _SEVEN, 8: _EIGHT, 9: _NINE, 10: _TEN_ROWS},
+    "wands": {2: _PAIR, 3: _THREE, 4: _FOUR, 5: _FIVE, 6: _SIX, 7: _SEVEN, 8: _EIGHT, 9: _NINE, 10: _TEN_ROWS},
+    "cups": {2: _PAIR, 3: _THREE, 4: _FOUR, 5: _FIVE, 6: _SIX, 7: _SEVEN, 8: _EIGHT, 9: _NINE, 10: _TEN_ARC},
+    "pentacles": {2: _PAIR, 3: _THREE, 4: _FOUR, 5: _FIVE, 6: _SIX, 7: _SEVEN, 8: _EIGHT, 9: _NINE, 10: _TEN_TREE},
+}
+_WIDE_PIP_SCALE = 0.3
+_PIP_STROKE_WIDE = 1.4
+_PIP_STROKE_FINE = 1.2
+
 
 @register.filter
 def emblem(card):
     return MAJORS.get(card.slug, SUITS.get(card.slug.split("-")[-1], MAJORS["the-star"]))[1]
+
+
+def _pip_transform(cx: float, cy: float, scale: float, rotation: float) -> str:
+    return f"translate({cx:g} {cy:g}) scale({scale:g}) rotate({rotation:g}) translate(-32 -32)"
+
+
+@register.filter
+def card_emblem(card):
+    """Return the emblem markup for a card, repeating suit pips for Ace through Ten."""
+    suit = SUITS.get(card.slug.split("-")[-1])
+    if card.slug in MAJORS or suit is None:
+        return format_html(
+            '<path d="{}" transform="translate(12 35)" stroke-width="1.7" stroke-linejoin="round" />',
+            emblem(card),
+        )
+    layout = PIP_LAYOUTS.get(card.slug.split("-")[-1], {}).get(card.number)
+    if not layout:
+        if card.number == 1:
+            return format_html(
+                '<path class="pip" d="{}" transform="translate(12 35)" stroke-width="1.7" stroke-linejoin="round" />',
+                suit[1],
+            )
+        return format_html(
+            '<path d="{}" transform="translate(12 35)" stroke-width="1.7" stroke-linejoin="round" />',
+            suit[1],
+        )
+    paths = format_html_join(
+        "\n",
+        '<path class="pip" d="{}" transform="{}" stroke-width="{}" stroke-linejoin="round" />',
+        (
+            (
+                suit[1],
+                _pip_transform(cx, cy, scale, rotation),
+                f"{(_PIP_STROKE_WIDE if scale >= _WIDE_PIP_SCALE else _PIP_STROKE_FINE) / scale:.2f}",
+            )
+            for cx, cy, scale, rotation in layout
+        ),
+    )
+    return format_html('<g transform="translate(12 35)">\n{}\n</g>', paths)
 
 
 @register.filter

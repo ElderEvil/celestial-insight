@@ -120,7 +120,7 @@
               <rect x="4" y="4" width="80" height="126" rx="6" />
               <path d="M12 43Q44 -8 76 43M12 91Q44 142 76 91M44 115v10m-5-5h10" />
               <circle cx="44" cy="67" r="35" stroke-dasharray="1 3" />
-              <path d="{{ item.card|emblem }}" transform="translate(12 35)" stroke-width="1.7" stroke-linejoin="round" />
+              {{ item.card|card_emblem }}
               <text x="44" y="17" stroke="none" fill="currentColor" text-anchor="middle" font-size="11">{{ item.card.number|default_if_none:"✦" }}</text>
             </svg>
           </div>
